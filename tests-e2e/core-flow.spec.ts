@@ -127,7 +127,9 @@ test("search → follow → mark watched → see progress", async ({ page }) => 
 
   const followButton = page.getByRole("button", { name: "+ Follow" });
   await followButton.click();
-  await expect(page.getByRole("button", { name: "✓ Following" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Following", exact: true }),
+  ).toBeVisible();
 
   // Wait on aria-pressed rather than the button's accessible name — the
   // MovieActions toggle's label flips from "Mark as watched: ..." to
