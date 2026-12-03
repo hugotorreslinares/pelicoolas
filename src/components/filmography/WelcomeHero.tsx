@@ -20,7 +20,7 @@ export function WelcomeHero({ locale }: WelcomeHeroProps) {
         height={128}
         className="mx-auto size-24 sm:size-32"
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
         Pelicoolas
       </h1>
       <p className="mx-auto max-w-md text-muted-foreground">

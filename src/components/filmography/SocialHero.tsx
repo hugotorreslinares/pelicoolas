@@ -35,7 +35,7 @@ export function SocialHero({ locale }: SocialHeroProps) {
         <div className="mx-auto flex size-24 items-center justify-center rounded-full bg-muted sm:size-32 md:hidden">
           <UsersIcon className="size-10 text-muted-foreground sm:size-14" />
         </div>
-        <h2 className="text-2xl font-bold tracking-tight sm:text-4xl md:text-neutral-900">
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl md:text-neutral-900">
           {t.heroes.findFriendsTitle}
         </h2>
         <p className="mx-auto max-w-md text-muted-foreground md:mx-0 md:text-neutral-600">

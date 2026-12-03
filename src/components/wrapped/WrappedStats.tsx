@@ -150,7 +150,7 @@ export function WrappedStats() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold">{totalWatched}</p>
+          <p className="text-3xl font-semibold">{totalWatched}</p>
         </CardContent>
       </Card>
 
@@ -183,7 +183,7 @@ export function WrappedStats() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{topDecade[0]}</p>
+            <p className="text-3xl font-semibold">{topDecade[0]}</p>
             <p className="text-sm text-muted-foreground">
               {topDecade[1]} movies from then
             </p>

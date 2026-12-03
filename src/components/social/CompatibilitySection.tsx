@@ -67,7 +67,7 @@ function ScoreRing({ score }: { readonly score: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-xl font-bold">{score}%</span>
+        <span className="text-xl font-semibold">{score}%</span>
       </div>
     </div>
   );
@@ -141,7 +141,7 @@ function CommonRow({
         disabled={count === 0}
       >
         <Icon className="size-5 shrink-0 text-primary" />
-        <span className="w-6 shrink-0 text-lg font-bold">{count}</span>
+        <span className="w-6 shrink-0 text-lg font-semibold">{count}</span>
         <span className="flex-1 text-sm text-muted-foreground">{label}</span>
         <ChevronRightIcon
           className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}

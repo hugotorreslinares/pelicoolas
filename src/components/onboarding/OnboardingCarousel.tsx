@@ -52,7 +52,7 @@ export function OnboardingCarousel({ locale }: OnboardingCarouselProps) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-md gap-6 p-6 sm:max-w-md">
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-medium text-muted-foreground">
             {slide.kicker}
           </p>
           <DialogTitle className="font-heading text-xl leading-tight font-semibold text-balance">

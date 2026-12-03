@@ -92,7 +92,7 @@ export function MobileNav({ locale }: MobileNavProps) {
               {label}
             </a>
           ))}
-          <p className="px-3 pt-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="px-3 pt-3 text-xs font-medium text-muted-foreground">
             {t.nav.lists}
           </p>
           {lists.map(({ href, label, icon: Icon }) => (

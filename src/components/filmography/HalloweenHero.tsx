@@ -15,7 +15,7 @@ export function HalloweenHero({ locale }: HalloweenHeroProps) {
       <div className="mx-auto flex size-24 items-center justify-center rounded-full bg-orange-500/15 sm:size-32">
         <GhostIcon className="size-10 text-orange-500 sm:size-14" />
       </div>
-      <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
+      <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">
         {t.heroTitle}
       </h2>
       <p className="mx-auto max-w-md text-muted-foreground">{t.heroBody}</p>
