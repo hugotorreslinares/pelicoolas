@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { BookmarkIcon, EyeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,7 +51,11 @@ export function MovieActions({
   return (
     <div
       className={cn(
-        "flex overflow-hidden rounded-full border bg-secondary text-secondary-foreground shadow",
+        // inline-flex, not flex — this can sit as a direct child of a plain
+        // block container (e.g. the /movie page, not just inside another
+        // flex row), where "flex" would stretch to the parent's full width
+        // instead of hugging its two 44px buttons.
+        "inline-flex overflow-hidden rounded-full border bg-secondary text-secondary-foreground shadow",
         placement === "overlay" && "absolute top-2 right-2",
         className,
       )}
@@ -59,6 +64,7 @@ export function MovieActions({
         label={watchedLabel(watched, locale)}
         ariaLabel={`${watchedLabel(watched, locale)}: ${movie.title}`}
         active={watched}
+        tone="watched"
         disabled={disabled}
         buttonSize={buttonSize}
         onClick={onToggleWatched}
@@ -70,6 +76,7 @@ export function MovieActions({
         label={watchlistLabel(inWatchlist, locale)}
         ariaLabel={`${watchlistLabel(inWatchlist, locale)}: ${movie.title}`}
         active={inWatchlist}
+        tone="watchlist"
         disabled={disabled}
         buttonSize={buttonSize}
         onClick={onToggleWatchlist}
@@ -84,6 +91,8 @@ interface ActionButtonProps {
   readonly label: string;
   readonly ariaLabel: string;
   readonly active: boolean;
+  /** Active color: crimson for "watched", amber for "watchlist". */
+  readonly tone: "watched" | "watchlist";
   readonly disabled: boolean;
   readonly buttonSize: string;
   readonly onClick: () => void;
@@ -94,11 +103,20 @@ function ActionButton({
   label,
   ariaLabel,
   active,
+  tone,
   disabled,
   buttonSize,
   onClick,
   children,
 }: ActionButtonProps) {
+  // Bounce the icon only when the toggle flips on while mounted — not for
+  // cards that simply render already-active on page load.
+  const wasActive = useRef(active);
+  const [popping, setPopping] = useState(false);
+  useEffect(() => {
+    if (active && !wasActive.current) setPopping(true);
+    wasActive.current = active;
+  }, [active]);
   return (
     <Tooltip>
       <TooltipTrigger
@@ -114,7 +132,9 @@ function ActionButton({
               buttonSize,
               "rounded-none",
               active &&
-                "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+                (tone === "watched"
+                  ? "bg-cinema text-cinema-foreground hover:bg-cinema/90 hover:text-cinema-foreground"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"),
             )}
             onClick={(e) => {
               e.stopPropagation();
@@ -123,7 +143,12 @@ function ActionButton({
           />
         }
       >
-        {children}
+        <span
+          className={cn("inline-flex", popping && "pop")}
+          onAnimationEnd={() => setPopping(false)}
+        >
+          {children}
+        </span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

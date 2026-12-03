@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SignInHero } from "@/components/auth/SignInHero";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -10,10 +12,13 @@ import {
   ChevronDownIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
+  EyeIcon,
   LayoutGridIcon,
   ListIcon,
+  PopcornIcon,
 } from "lucide-react";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
+import { adjacentItem } from "@/lib/adjacentItem";
 import { InviteFriendPrompt } from "@/components/social/InviteFriendPrompt";
 import { useAuth } from "@/lib/hooks/useAuth";
 import {
@@ -40,6 +45,8 @@ const VIEW_MODE_KEY = "watched-view-mode";
 
 type GroupMode = "year" | "person";
 type ViewMode = "grid" | "list";
+type RatingFilter = "all" | "rated" | "unrated";
+type SortMode = "recent" | "rating";
 
 function readStoredViewMode(): ViewMode {
   if (typeof window === "undefined") return "grid";
@@ -108,6 +115,15 @@ function groupByPerson(
   return { stillLoading, groups, other };
 }
 
+function RatingBadge({ rating }: { readonly rating: number }) {
+  return (
+    <span className="absolute top-2 left-2 flex items-center gap-0.5 rounded-full bg-background/90 px-1.5 py-0.5 text-xs font-semibold shadow">
+      <PopcornIcon className="size-3 fill-primary text-primary" />
+      {rating}
+    </span>
+  );
+}
+
 function MovieCard({
   movie,
   onOpen,
@@ -121,9 +137,10 @@ function MovieCard({
       <button
         type="button"
         onClick={onOpen}
-        className="focus-ring card-elevated block w-full overflow-hidden rounded-lg border text-left"
+        className="focus-ring card-elevated relative block w-full overflow-hidden rounded-lg border text-left"
         aria-label={t.cards.viewDetailsFor(movie.title)}
       >
+        {movie.rating != null && <RatingBadge rating={movie.rating} />}
         {movie.posterPath ? (
           <img
             src={tmdbImageUrl(movie.posterPath, 342)}
@@ -159,9 +176,10 @@ function MovieListRow({
     <button
       type="button"
       onClick={onOpen}
-      className="focus-ring card-elevated flex w-full items-center gap-3 overflow-hidden rounded-lg border p-2 text-left"
+      className="focus-ring card-elevated relative flex w-full items-center gap-3 overflow-hidden rounded-lg border p-2 text-left"
       aria-label={t.cards.viewDetailsFor(movie.title)}
     >
+      {movie.rating != null && <RatingBadge rating={movie.rating} />}
       {movie.posterPath ? (
         <img
           src={tmdbImageUrl(movie.posterPath, 92)}
@@ -207,7 +225,7 @@ function MovieGroup({
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
       {movies.map((movie) => (
         <MovieCard
           key={movie.tmdbId}
@@ -275,6 +293,8 @@ export function WatchedPage({ locale }: WatchedPageProps) {
   const [genreFilter, setGenreFilter] = useState<number | typeof ALL_GENRES>(
     ALL_GENRES,
   );
+  const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
+  const [sortMode, setSortMode] = useState<SortMode>("recent");
   // Starts at "grid" (matching SSR) and syncs from localStorage after
   // mount — reading it during the initial render would hydrate to a value
   // the server couldn't have known, causing a mismatch.
@@ -410,23 +430,21 @@ export function WatchedPage({ locale }: WatchedPageProps) {
   }
 
   if (!user) {
-    return (
-      <div className="space-y-3 text-center">
-        <h1 className="text-xl font-semibold">{t.watched.heading}</h1>
-        <p className="text-muted-foreground">{t.watched.signInPrompt}</p>
-      </div>
-    );
+    return <SignInHero locale={locale} section="watched" />;
   }
 
   if (!movies || movies.length === 0) {
     return (
-      <div className="space-y-3 text-center">
-        <h1 className="text-xl font-semibold">{t.watched.emptyHeading}</h1>
-        <p className="text-muted-foreground">{t.watched.emptyBody}</p>
+      <EmptyState
+        asPageHeading
+        icon={EyeIcon}
+        title={t.watched.emptyHeading}
+        body={t.watched.emptyBody}
+      >
         <Button render={<a href="/search" />}>
           {t.watched.searchActorsDirectors}
         </Button>
-      </div>
+      </EmptyState>
     );
   }
 
@@ -440,13 +458,40 @@ export function WatchedPage({ locale }: WatchedPageProps) {
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
 
-  const filtered =
+  const ratedCount = movies.filter((m) => m.rating != null).length;
+
+  const byGenre =
     genreFilter === ALL_GENRES
       ? movies
       : movies.filter((m) => m.genreIds?.includes(genreFilter));
+  const byRating =
+    ratingFilter === "all"
+      ? byGenre
+      : byGenre.filter((m) =>
+          ratingFilter === "rated" ? m.rating != null : m.rating == null,
+        );
+  // Stable sort: unrated sink to the bottom, ties keep their prior order.
+  const filtered =
+    sortMode === "rating"
+      ? [...byRating].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+      : byRating;
 
   const yearGroups = groupByYear(filtered);
   const personGroups = groupByPerson(filtered, people ?? [], personMovieIds);
+  // Same order as what's actually rendered below (respects the current
+  // filters and groupMode) — swiping the dialog's poster steps through
+  // this, not the unfiltered `movies`.
+  const orderedForNav: readonly SeenMovie[] =
+    groupMode === "year"
+      ? yearGroups.flatMap(([, ms]) => ms)
+      : [
+          ...personGroups.groups.flatMap((g) => g.movies),
+          ...personGroups.other,
+        ];
+  const { previous: previousMovie, next: nextMovie } = adjacentItem(
+    orderedForNav,
+    openMovie,
+  );
 
   // Keys for whichever grouping is currently shown — drives the
   // expand/collapse-all control (and only that mode's groups, so switching
@@ -495,6 +540,37 @@ export function WatchedPage({ locale }: WatchedPageProps) {
           <span className="text-xs opacity-70">({genreCounts.get(id)})</span>
         </Button>
       ))}
+    </div>
+  );
+
+  const ratingChips = (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        size="sm"
+        variant={ratingFilter === "all" ? "default" : "outline"}
+        onClick={() => setRatingFilter("all")}
+      >
+        {t.watched.ratingFilterAll}
+        <span className="text-xs opacity-70">({movies.length})</span>
+      </Button>
+      <Button
+        size="sm"
+        variant={ratingFilter === "rated" ? "default" : "outline"}
+        onClick={() => setRatingFilter("rated")}
+      >
+        {t.watched.ratingFilterRated}
+        <span className="text-xs opacity-70">({ratedCount})</span>
+      </Button>
+      <Button
+        size="sm"
+        variant={ratingFilter === "unrated" ? "default" : "outline"}
+        onClick={() => setRatingFilter("unrated")}
+      >
+        {t.watched.ratingFilterUnrated}
+        <span className="text-xs opacity-70">
+          ({movies.length - ratedCount})
+        </span>
+      </Button>
     </div>
   );
 
@@ -583,6 +659,23 @@ export function WatchedPage({ locale }: WatchedPageProps) {
       </div>
 
       {genreChips}
+      {ratingChips}
+      <div className="flex gap-1 self-start rounded-full border p-1 w-fit">
+        <Button
+          size="sm"
+          variant={sortMode === "recent" ? "default" : "ghost"}
+          onClick={() => setSortMode("recent")}
+        >
+          {t.watched.sortDefault}
+        </Button>
+        <Button
+          size="sm"
+          variant={sortMode === "rating" ? "default" : "ghost"}
+          onClick={() => setSortMode("rating")}
+        >
+          {t.watched.sortByRating}
+        </Button>
+      </div>
 
       {groupMode === "year" && (
         <div className="space-y-6">
@@ -622,6 +715,12 @@ export function WatchedPage({ locale }: WatchedPageProps) {
           mediaType={openMovie.mediaType}
           open={openMovie !== null}
           onOpenChange={(open) => !open && setOpenMovie(null)}
+          onNavigate={(direction) => {
+            const target = direction === 1 ? nextMovie : previousMovie;
+            if (target) setOpenMovie(target);
+          }}
+          hasPrevious={previousMovie !== null}
+          hasNext={nextMovie !== null}
         />
       )}
     </div>

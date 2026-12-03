@@ -7,9 +7,9 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileNav } from "@/components/nav/MobileNav";
 import { OnboardingCarousel } from "@/components/onboarding/OnboardingCarousel";
 import { UsernamePrompt } from "@/components/onboarding/UsernamePrompt";
+import { BadgeEarnedPrompt } from "@/components/badges/BadgeEarnedPrompt";
 import { Toaster } from "@/components/ui/sonner";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
-import { SidebarSearch } from "@/components/search/SidebarSearch";
 import { LocaleToggle } from "@/components/locale/LocaleToggle";
 import {
   FilmIcon,
@@ -19,6 +19,10 @@ import {
   UsersIcon,
   WaypointsIcon,
   GhostIcon,
+  SearchIcon,
+  ListVideoIcon,
+  CalendarClockIcon,
+  FlameIcon,
 } from "lucide-react";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
@@ -65,8 +69,11 @@ const isWatchedActive = pathname === "/watched";
 const isWatchlistActive = pathname === "/watchlist";
 const isConnectionsActive = pathname === "/connections";
 const isMapActive = pathname === "/map";
+const isUpcomingActive = pathname === "/upcoming";
+const isTrendingActive = pathname === "/trending";
 const isFriendsActive = pathname === "/friends";
 const isHalloweenActive = pathname === "/halloween";
+const isListsActive = pathname === "/lists";
 
 // size-11 (44px): minimum comfortable touch target on mobile — these are
 // icon-only links (visible label is sr-only), so padding alone previously
@@ -85,6 +92,42 @@ const sidebarLinkClass = (active: boolean) =>
       ? "bg-foreground text-background"
       : "text-muted-foreground hover:bg-muted hover:text-foreground"
   }`;
+
+// Phone-only bottom tab bar (the md+ sidebar and the sm+ header pill cover
+// larger screens): the five most-used sections one thumb-tap away. Anything
+// else stays in the header's drawer.
+const bottomTabs = [
+  {
+    href: "/filmographies",
+    label: t.nav.filmographiesShort,
+    Icon: FilmIcon,
+    active: isFilmographiesActive,
+  },
+  {
+    href: "/search",
+    label: t.nav.search,
+    Icon: SearchIcon,
+    active: isSearchActive,
+  },
+  {
+    href: "/watched",
+    label: t.nav.watched,
+    Icon: EyeIcon,
+    active: isWatchedActive,
+  },
+  {
+    href: "/watchlist",
+    label: t.nav.watchlist,
+    Icon: BookmarkIcon,
+    active: isWatchlistActive,
+  },
+  {
+    href: "/friends",
+    label: t.nav.friends,
+    Icon: UsersIcon,
+    active: isFriendsActive,
+  },
+];
 
 const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
   locale === "es" ? "es-ES" : "en-US",
@@ -173,10 +216,6 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
     </a>
     <div id="a11y-announcer" role="status" aria-live="polite" class="sr-only">
     </div>
-    <div class="film-perforations film-perforations-left" aria-hidden="true">
-    </div>
-    <div class="film-perforations film-perforations-right" aria-hidden="true">
-    </div>
     <div class="md:flex">
       <aside
         class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto border-r p-4 md:flex"
@@ -184,12 +223,25 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
         <div class="space-y-6">
           <a
             href="/"
-            class="focus-ring flex items-center gap-2 text-lg font-semibold tracking-tight"
+            class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
           >
             <img src="/logo.png" alt="" width="32" height="32" class="size-8" />
             PELICOOLAS
+            <span
+              class="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase"
+              >Beta</span
+            >
           </a>
-          <SidebarSearch locale={locale} client:idle />
+          <a
+            href="/search"
+            class={`focus-ring flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${
+              isSearchActive ? "bg-muted text-foreground" : ""
+            }`}
+            aria-current={isSearchActive ? "page" : undefined}
+          >
+            <SearchIcon className="size-4 shrink-0" />
+            <span class="truncate">{t.search.searchPlaceholderAll}</span>
+          </a>
           <nav aria-label="Main" class="flex flex-col gap-1">
             <a
               href="/filmographies"
@@ -232,6 +284,22 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.movieMap}
             </a>
             <a
+              href="/upcoming"
+              class={sidebarLinkClass(isUpcomingActive)}
+              aria-current={isUpcomingActive ? "page" : undefined}
+            >
+              <CalendarClockIcon className="size-4" />
+              {t.nav.upcoming}
+            </a>
+            <a
+              href="/trending"
+              class={sidebarLinkClass(isTrendingActive)}
+              aria-current={isTrendingActive ? "page" : undefined}
+            >
+              <FlameIcon className="size-4" />
+              {t.nav.trending}
+            </a>
+            <a
               href="/friends"
               class={sidebarLinkClass(isFriendsActive)}
               aria-current={isFriendsActive ? "page" : undefined}
@@ -242,6 +310,14 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             <p class="px-3 pt-4 pb-1 text-xs font-medium text-muted-foreground">
               {t.nav.lists}
             </p>
+            <a
+              href="/lists"
+              class={sidebarLinkClass(isListsActive)}
+              aria-current={isListsActive ? "page" : undefined}
+            >
+              <ListVideoIcon className="size-4" />
+              {t.nav.myLists}
+            </a>
             <a
               href="/halloween"
               class={sidebarLinkClass(isHalloweenActive)}
@@ -268,14 +344,14 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
           />
         </div>
       </aside>
-      <div class="flex min-h-screen flex-1 flex-col">
+      <div class="flex min-h-screen min-w-0 flex-1 flex-col">
         <header class="border-b md:hidden">
           <div
             class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 p-4 sm:px-6 lg:px-8"
           >
             <a
               href="/"
-              class="focus-ring flex items-center gap-2 text-lg font-semibold tracking-tight"
+              class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
             >
               <img
                 src="/logo.png"
@@ -285,8 +361,12 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                 class="size-8"
               />
               PELICOOLAS
+              <span
+                class="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase"
+                >Beta</span
+              >
             </a>
-            <div class="ml-auto flex items-center gap-2 sm:gap-4">
+            <div class="ml-auto flex items-center gap-1 sm:gap-4">
               <nav
                 aria-label="Main"
                 class="hidden items-center gap-1 rounded-full border p-1 sm:flex"
@@ -342,6 +422,15 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.movieMap}</span>
                 </a>
                 <a
+                  href="/upcoming"
+                  class={navLinkClass(isUpcomingActive)}
+                  aria-current={isUpcomingActive ? "page" : undefined}
+                  title={t.nav.upcoming}
+                >
+                  <CalendarClockIcon className="size-4" />
+                  <span class="sr-only">{t.nav.upcoming}</span>
+                </a>
+                <a
                   href="/friends"
                   class={navLinkClass(isFriendsActive)}
                   aria-current={isFriendsActive ? "page" : undefined}
@@ -349,6 +438,15 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                 >
                   <UsersIcon className="size-4" />
                   <span class="sr-only">{t.nav.friends}</span>
+                </a>
+                <a
+                  href="/lists"
+                  class={navLinkClass(isListsActive)}
+                  aria-current={isListsActive ? "page" : undefined}
+                  title={`${t.nav.lists}: ${t.nav.myLists}`}
+                >
+                  <ListVideoIcon className="size-4" />
+                  <span class="sr-only">{t.nav.myLists}</span>
                 </a>
                 <a
                   href="/halloween"
@@ -369,6 +467,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               <ThemeToggle label={t.account.toggleTheme} client:idle />
               <UserMenu
                 locale={locale}
+                loginClassName="px-3 text-xs sm:px-4 sm:text-sm"
                 signedInHint={signedInHint}
                 client:idle
               />
@@ -384,15 +483,16 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
         </main>
         <OnboardingCarousel locale={locale} client:idle />
         <UsernamePrompt locale={locale} client:idle />
+        <BadgeEarnedPrompt locale={locale} client:idle />
         <Toaster client:idle />
-        <footer class="mt-8 w-full border-t">
+        <footer class="mt-8 w-full border-t pb-16 sm:pb-0">
           <div
             class="mx-auto grid w-full max-w-6xl gap-8 p-4 text-sm sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-8"
           >
             <div class="space-y-2">
               <a
                 href="/"
-                class="focus-ring flex items-center gap-2 font-semibold tracking-tight"
+                class="focus-ring flex items-center gap-2 font-logo tracking-wide"
               >
                 <img
                   src="/logo.png"
@@ -491,5 +591,24 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
         </footer>
       </div>
     </div>
+    <nav
+      aria-label="Tabs"
+      class="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+    >
+      {
+        bottomTabs.map(({ href, label, Icon, active }) => (
+          <a
+            href={href}
+            aria-current={active ? "page" : undefined}
+            class={`focus-ring flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium transition-colors ${
+              active ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
+            <Icon className="size-5" />
+            <span class="w-full truncate text-center">{label}</span>
+          </a>
+        ))
+      }
+    </nav>
   </body>
 </html>

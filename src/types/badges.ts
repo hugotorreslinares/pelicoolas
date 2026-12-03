@@ -5,7 +5,10 @@ export type BadgeType =
   | "actor-milestone"
   | "director-milestone"
   | "decade-span"
-  | "challenge";
+  | "challenge"
+  | "referral"
+  | "caught-up"
+  | "collection-complete";
 
 export interface Badge {
   readonly id: string;
@@ -15,4 +18,5 @@ export interface Badge {
   readonly earnedAt: string;
   readonly personId?: number;
   readonly personName?: string;
+  readonly collectionName?: string;
 }

@@ -1,0 +1,309 @@
+---
+export const prerender = false;
+
+import { setCdnCache } from "@/lib/cdnCache";
+import Layout from "@/layouts/Layout.astro";
+import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
+import { TrailerButton } from "@/components/movies/TrailerButton";
+import { MovieMap } from "@/components/connections/MovieMap";
+import CrewLine from "@/components/titles/CrewLine.astro";
+import WatchProvidersSection from "@/components/titles/WatchProvidersSection.astro";
+import RecommendedRow from "@/components/titles/RecommendedRow.astro";
+import { MediaGallery } from "@/components/titles/MediaGallery";
+import { getMovieDetails, getRecommendedMovies } from "@/lib/tmdb/movies";
+import { resolveWatchRegion } from "@/lib/region";
+import {
+  tmdbImageUrl,
+  tmdbWidthSrcSet,
+  tmdbDensitySrcSet,
+} from "@/lib/tmdb/image";
+import { getDictionary } from "@/i18n";
+import type { MovieDetails } from "@/types/movie";
+
+const locale = Astro.locals.locale;
+const t = getDictionary(locale);
+const MAX_DESCRIPTION_LENGTH = 160;
+
+function truncate(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
+const movieId = Number(Astro.params.id);
+let movie: MovieDetails | null = null;
+let error: string | null = null;
+
+if (!Number.isInteger(movieId)) {
+  error = t.movie.couldntLoadMovie;
+} else {
+  try {
+    const region = resolveWatchRegion(
+      Astro.request.headers.get("accept-language"),
+    );
+    movie = await getMovieDetails(movieId, region);
+  } catch {
+    error = t.movie.couldntLoadMovie;
+  }
+}
+
+// Best-effort: a TMDB hiccup here shouldn't take the whole page down.
+const recommended = movie
+  ? await getRecommendedMovies(movie.id).catch(() => [])
+  : [];
+
+// Public, anonymous-identical content: let Vercel's CDN serve it instead of
+// running the function per visit. Vary keeps the per-locale/per-session-hint
+// markup from leaking across visitors.
+if (movie) setCdnCache(Astro.response.headers, 604800);
+
+const description = movie
+  ? movie.overview
+    ? truncate(movie.overview, MAX_DESCRIPTION_LENGTH)
+    : t.movie.noOverview
+  : undefined;
+const ogImage = movie?.posterPath
+  ? tmdbImageUrl(movie.posterPath, 500)
+  : undefined;
+// Branded 1200x630 share card (poster + backdrop + title); the plain poster
+// above stays for JSON-LD, where a portrait image is what search wants.
+const shareImage = movie ? `/api/og/title/movie/${movie.id}.png` : undefined;
+
+// Schema.org structured data — lets Google show rich results (rating,
+// cast) directly in search for movie-name queries. `<` escape blocks
+// a `</script>`-shaped title/overview from ever closing this tag early.
+const jsonLd = movie
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Movie",
+      name: movie.title,
+      ...(ogImage && { image: ogImage }),
+      ...(movie.overview && { description: movie.overview }),
+      ...(movie.genres.length > 0 && { genre: movie.genres }),
+      ...(movie.voteAverage && {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: movie.voteAverage,
+          bestRating: 10,
+          worstRating: 0,
+        },
+      }),
+      ...(movie.cast.length > 0 && {
+        actor: movie.cast.map((c) => ({ "@type": "Person", name: c.name })),
+      }),
+    }).replace(/</g, "\\u003c")
+  : null;
+
+const tmdbMovie = movie
+  ? {
+      tmdbMovieId: movie.id,
+      title: movie.title,
+      posterPath: movie.posterPath,
+      releaseYear: movie.releaseYear,
+      voteAverage: movie.voteAverage,
+      genreIds: movie.genreIds,
+      mediaType: "movie" as const,
+    }
+  : null;
+
+const subtitle = movie
+  ? [
+      movie.releaseYear ?? t.movie.unknown,
+      movie.runtimeMinutes ? t.movie.minutes(movie.runtimeMinutes) : null,
+      movie.genres.join(", ") || null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  : "";
+---
+
+<Layout
+  title={movie ? `${movie.title} — Pelicoolas` : "Pelicoolas"}
+  description={description}
+  image={shareImage ?? ogImage}
+  imageAlt={movie ? `${movie.title} — Pelicoolas` : undefined}
+  noindex={!movie}
+>
+  {jsonLd && <script type="application/ld+json" set:html={jsonLd} is:inline />}
+
+  {error && <p class="text-destructive">{error}</p>}
+
+  {
+    movie && tmdbMovie && (
+      <section class="relative mt-4 overflow-hidden rounded-2xl bg-neutral-900 text-white">
+        {movie.backdropPath && (
+          <img
+            src={tmdbImageUrl(movie.backdropPath, 1280)}
+            alt=""
+            fetchpriority="high"
+            class="absolute inset-0 size-full object-cover"
+          />
+        )}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/40" />
+        <div class="relative grid gap-6 p-4 sm:grid-cols-[200px_1fr] sm:p-8">
+          <div>
+            {movie.posterPath ? (
+              <img
+                src={tmdbImageUrl(movie.posterPath, 342)}
+                srcset={tmdbWidthSrcSet(movie.posterPath, [185, 342, 500])}
+                sizes="200px"
+                alt=""
+                class="w-full rounded-lg border object-cover"
+              />
+            ) : (
+              <div class="flex aspect-[2/3] w-full items-center justify-center rounded-lg border bg-muted text-sm text-white/70">
+                {movie.title}
+              </div>
+            )}
+          </div>
+          <div class="space-y-3">
+            <div>
+              <h1 class="font-display text-3xl font-bold tracking-tight">
+                {movie.title}
+              </h1>
+              <p class="text-sm text-white/70">{subtitle}</p>
+            </div>
+
+            <MovieDetailActions movie={tmdbMovie} locale={locale} client:load />
+            {movie.trailerKey && (
+              <TrailerButton
+                youtubeKey={movie.trailerKey}
+                title={movie.title}
+                locale={locale}
+                client:load
+              />
+            )}
+
+            <p class="text-sm">{movie.overview || t.movie.noOverview}</p>
+
+            {movie.collection && (
+              <a
+                href={`/collection/${movie.collection.id}`}
+                class="focus-ring inline-block rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm hover:bg-white/20"
+              >
+                {t.collection.partOf(movie.collection.name)} →
+              </a>
+            )}
+
+            <CrewLine
+              crew={movie.crew}
+              locale={locale}
+              labelClass="text-white/60"
+            />
+
+            {movie.externalRatings &&
+              (movie.externalRatings.imdb ||
+                movie.externalRatings.rottenTomatoes ||
+                movie.externalRatings.metacritic) && (
+                <div class="flex flex-wrap gap-3 text-sm">
+                  {movie.externalRatings.imdb && (
+                    <span>
+                      <span class="font-medium">IMDb</span>{" "}
+                      {movie.externalRatings.imdb}
+                    </span>
+                  )}
+                  {movie.externalRatings.rottenTomatoes && (
+                    <span>
+                      <span class="font-medium">Rotten Tomatoes</span>{" "}
+                      {movie.externalRatings.rottenTomatoes}
+                    </span>
+                  )}
+                  {movie.externalRatings.metacritic && (
+                    <span>
+                      <span class="font-medium">Metacritic</span>{" "}
+                      {movie.externalRatings.metacritic}
+                    </span>
+                  )}
+                </div>
+              )}
+          </div>
+        </div>
+        {movie.cast.length > 0 && (
+          <div class="relative px-4 pb-6 sm:px-8">
+            <h2 class="mb-3 font-display text-lg font-bold">{t.movie.cast}</h2>
+            <div class="flex gap-3 overflow-x-auto pb-2">
+              {movie.cast.map((member) => (
+                <a
+                  href={`/person/${member.personId}`}
+                  class="focus-ring group w-24 shrink-0 space-y-1.5 sm:w-28"
+                >
+                  {member.profilePath ? (
+                    <img
+                      src={tmdbImageUrl(member.profilePath, 185)}
+                      srcset={tmdbDensitySrcSet(member.profilePath, 92, 185)}
+                      alt=""
+                      loading="lazy"
+                      class="aspect-[2/3] w-full rounded-lg border border-white/10 object-cover transition-transform group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div class="flex aspect-[2/3] w-full items-center justify-center rounded-lg border border-white/10 bg-white/10 text-white/70 text-xl">
+                      {member.name.slice(0, 1)}
+                    </div>
+                  )}
+                  <p class="line-clamp-2 text-xs leading-tight font-medium">
+                    {member.name}
+                  </p>
+                  {member.character && (
+                    <p class="line-clamp-2 text-[11px] leading-tight text-white/60">
+                      {member.character}
+                    </p>
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  {
+    movie && (
+      <div class="mt-8 space-y-8">
+        <WatchProvidersSection
+          providers={movie.watchProviders}
+          locale={locale}
+        />
+        <MediaGallery
+          locale={locale}
+          stills={movie.stills}
+          clips={movie.clips}
+          title={movie.title}
+          client:visible
+        />
+        {movie.keywords.length > 0 && (
+          <section class="space-y-3">
+            <h2 class="font-display text-xl font-bold">{t.movie.themes}</h2>
+            <div class="flex flex-wrap gap-2">
+              {movie.genreIds.map((gid, i) => (
+                <a
+                  href={`/genre/${gid}`}
+                  class="focus-ring rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm hover:bg-primary/20"
+                >
+                  {movie.genres[i]}
+                </a>
+              ))}
+              {movie.keywords.map((k) => (
+                <a
+                  href={`/keyword/${k.id}`}
+                  class="focus-ring rounded-full border px-3 py-1 text-sm hover:bg-muted"
+                >
+                  {k.name}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+        <RecommendedRow items={recommended} locale={locale} mediaType="movie" />
+      </div>
+    )
+  }
+
+  {
+    movie && (
+      <div class="mt-8">
+        <h2 class="mb-4 text-xl font-semibold">{t.movie.similarMovies}</h2>
+        <MovieMap locale={locale} seedMovieId={movie.id} client:load />
+      </div>
+    )
+  }
+</Layout>

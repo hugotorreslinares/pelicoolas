@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { UsersIcon } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SignInHero } from "@/components/auth/SignInHero";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoginButton } from "@/components/auth/LoginButton";
@@ -54,10 +57,9 @@ function EmptyOrError<T>(props: {
   }
   if (props.items.length === 0) {
     return (
-      <div className="space-y-3 py-6 text-center">
-        <p className="text-sm text-muted-foreground">{props.emptyLabel}</p>
+      <EmptyState icon={UsersIcon} title={props.emptyLabel}>
         {props.cta}
-      </div>
+      </EmptyState>
     );
   }
   return null;
@@ -225,9 +227,7 @@ export function PeoplePage({ locale }: PeoplePageProps) {
 
       {tab === "following" &&
         (!user ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            {t.people.signInPrompt}
-          </p>
+          <SignInHero locale={locale} section="people" />
         ) : (
           <div className="space-y-2">
             <EmptyOrError
@@ -252,9 +252,7 @@ export function PeoplePage({ locale }: PeoplePageProps) {
 
       {tab === "followers" &&
         (!user ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            {t.people.signInPrompt}
-          </p>
+          <SignInHero locale={locale} section="people" />
         ) : (
           <div className="space-y-2">
             <EmptyOrError

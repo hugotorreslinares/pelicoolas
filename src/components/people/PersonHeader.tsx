@@ -13,6 +13,7 @@ import { PersonPhotoGallery } from "./PersonPhotoGallery";
 import { tmdbImageUrl, tmdbDensitySrcSet } from "@/lib/tmdb/image";
 import { calculateAge } from "@/lib/age";
 import { cn } from "@/lib/utils";
+import { translateDepartment } from "@/lib/department";
 import { getDictionary, type Locale } from "@/i18n";
 import type { PersonProfile } from "@/types/person";
 
@@ -23,11 +24,11 @@ interface PersonHeaderProps {
   readonly locale: Locale;
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: Locale): string {
   // timeZone: "UTC" — iso is a date-only string (parsed as UTC midnight);
   // without pinning the zone, server and client render different calendar
   // dates whenever they don't share a UTC offset, causing a hydration mismatch.
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -47,11 +48,11 @@ interface InfoItemProps {
 // own person pages and movie-map.com use for this kind of metadata.
 function InfoItem({ icon: Icon, label, value, className }: InfoItemProps) {
   return (
-    <div className={cn("flex items-start gap-2", className)}>
+    <div className={cn("flex min-w-0 max-w-full items-start gap-2", className)}>
       <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <Icon className="size-4" />
       </div>
-      <div>
+      <div className="min-w-0 text-left">
         <p className="text-sm font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{value}</p>
       </div>
@@ -80,12 +81,12 @@ export function PersonHeader({
   const birthdayLine = profile.birthday
     ? profile.deathday
       ? t.personHeader.yearsOldRange(
-          formatDate(profile.birthday),
-          formatDate(profile.deathday),
+          formatDate(profile.birthday, locale),
+          formatDate(profile.deathday, locale),
           calculateAge(profile.birthday, profile.deathday),
         )
       : t.personHeader.yearsOldSingle(
-          formatDate(profile.birthday),
+          formatDate(profile.birthday, locale),
           calculateAge(profile.birthday),
         )
     : null;
@@ -122,10 +123,12 @@ export function PersonHeader({
       <div className="min-w-0 flex-1 space-y-4 text-center sm:text-left">
         <div className="flex flex-wrap items-start justify-center gap-3 sm:justify-between">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-display font-bold tracking-tight sm:text-4xl">
               {profile.name}
             </h1>
-            <p className="text-sm text-muted-foreground">{department}</p>
+            <p className="text-sm text-muted-foreground">
+              {translateDepartment(department, t)}
+            </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <FollowButton
@@ -173,7 +176,7 @@ export function PersonHeader({
             <InfoItem
               icon={StarIcon}
               label={t.personHeader.knownFor}
-              value={profile.knownForDepartment}
+              value={translateDepartment(profile.knownForDepartment, t) ?? ""}
             />
           )}
           <InfoItem

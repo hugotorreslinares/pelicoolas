@@ -1,15 +1,20 @@
 ---
 export const prerender = false;
 
+import { setCdnCache } from "@/lib/cdnCache";
 import Layout from "@/layouts/Layout.astro";
 import { HalloweenChallenge } from "@/components/challenge/HalloweenChallenge";
 
+import { getDictionary } from "@/i18n";
+
 const locale = Astro.locals.locale;
+const t = getDictionary(locale);
+setCdnCache(Astro.response.headers, 86400);
 ---
 
 <Layout
-  title="Halloween Challenge — Pelicoolas"
-  description="31 horror movies to watch before October 31. Build your list and earn the Halloween Marathon badge."
+  title={`${t.halloween.heading} — Pelicoolas`}
+  description={t.halloween.metaDescription}
   noindex
 >
   <HalloweenChallenge locale={locale} client:load />

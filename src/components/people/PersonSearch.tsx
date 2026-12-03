@@ -31,7 +31,7 @@ interface PersonSearchProps {
 
 export function PersonSearch({
   locale,
-  className = "mx-auto w-full max-w-xl space-y-4",
+  className = "mx-auto w-full max-w-6xl space-y-4",
   showRecent: showRecentProp = true,
   trendingMovies = [],
 }: PersonSearchProps) {
@@ -74,7 +74,7 @@ export function PersonSearch({
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, t]);
 
   function selectPerson(person: PersonSearchResult) {
     addRecentSearch(person);

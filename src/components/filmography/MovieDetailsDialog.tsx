@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { NetworkIcon, XIcon } from "lucide-react";
+import { ExternalLinkIcon, NetworkIcon, XIcon } from "lucide-react";
 import {
   tmdbImageUrl,
   tmdbWidthSrcSet,
@@ -19,7 +19,9 @@ import {
 import { fetchMovieDetails, fetchTVDetails } from "@/lib/movieData";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { MovieRecommendButton } from "@/components/movies/MovieRecommendButton";
+import { PopcornRating } from "@/components/movies/PopcornRating";
 import { useMovieActionState } from "@/lib/hooks/useMovieActionState";
+import { useMovieRating } from "@/lib/hooks/useMovieRating";
 import { LoginButton } from "@/components/auth/LoginButton";
 import { getDictionary, type Dictionary } from "@/i18n";
 import { useLocale } from "@/lib/hooks/useLocale";
@@ -178,12 +180,26 @@ function WatchProvidersSection({
   );
 }
 
+// Horizontal drag past this many px (and more horizontal than vertical
+// movement, so a vertical scroll attempt on the poster doesn't misfire as
+// a swipe) counts as a swipe rather than a tap or a scroll.
+const SWIPE_THRESHOLD_PX = 50;
+
 interface MovieDetailsDialogProps {
   readonly movieId: number;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   /** Defaults to "movie" — every pre-existing call site opens a movie. */
   readonly mediaType?: MediaType;
+  /**
+   * Swipe-the-poster navigation to the previous/next item in whatever list
+   * the caller opened this from (e.g. /watched, /watchlist) — all three
+   * optional, and omitting them (most call sites) just leaves swiping
+   * inert. 1 = next, -1 = previous.
+   */
+  readonly onNavigate?: (direction: 1 | -1) => void;
+  readonly hasPrevious?: boolean;
+  readonly hasNext?: boolean;
 }
 
 export function MovieDetailsDialog({
@@ -191,11 +207,35 @@ export function MovieDetailsDialog({
   open,
   onOpenChange,
   mediaType = "movie",
+  onNavigate,
+  hasPrevious = false,
+  hasNext = false,
 }: MovieDetailsDialogProps) {
   const t = getDictionary(useLocale()).movie;
   const [view, setView] = useState<DialogView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showSignIn, setShowSignIn] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  function handleTouchStart(e: React.TouchEvent) {
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || !onNavigate) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(dy)) {
+      return;
+    }
+    if (dx < 0 && hasNext) onNavigate(1);
+    else if (dx > 0 && hasPrevious) onNavigate(-1);
+  }
+
   const actionState = useMovieActionState(
     view
       ? movieSummary(view, mediaType)
@@ -209,6 +249,11 @@ export function MovieDetailsDialog({
           mediaType,
         },
     () => setShowSignIn(true),
+  );
+  const { rating, rate } = useMovieRating(
+    movieId,
+    actionState.watched,
+    mediaType,
   );
 
   useEffect(() => {
@@ -225,7 +270,7 @@ export function MovieDetailsDialog({
       .catch(() =>
         setError(mediaType === "tv" ? t.couldntLoadShow : t.couldntLoadMovie),
       );
-  }, [open, movieId, mediaType]);
+  }, [open, movieId, mediaType, t]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -268,13 +313,19 @@ export function MovieDetailsDialog({
           // and forces horizontal scroll instead of wrapping.
           <div className="min-w-0">
             {view.posterPath && (
-              <img
-                src={tmdbImageUrl(view.posterPath, 342)}
-                srcSet={tmdbWidthSrcSet(view.posterPath, POSTER_WIDTHS)}
-                sizes="(min-width: 640px) 448px, 100vw"
-                alt=""
-                className="mb-2 h-64 w-full rounded-lg object-cover md:h-96"
-              />
+              <div
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                className="touch-pan-y"
+              >
+                <img
+                  src={tmdbImageUrl(view.posterPath, 342)}
+                  srcSet={tmdbWidthSrcSet(view.posterPath, POSTER_WIDTHS)}
+                  sizes="(min-width: 640px) 448px, 100vw"
+                  alt=""
+                  className="mb-2 h-64 w-full rounded-lg object-cover md:h-96"
+                />
+              </div>
             )}
             <DialogHeader>
               <div className="flex items-start justify-between gap-2">
@@ -304,17 +355,36 @@ export function MovieDetailsDialog({
                 </div>
               )}
               <p className="text-sm text-muted-foreground">{view.subtitle}</p>
-              {mediaType === "movie" && (
+              {actionState.watched && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    {t.yourRating}
+                  </span>
+                  <PopcornRating value={rating} onRate={rate} />
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {mediaType === "movie" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-fit"
+                    render={<a href={`/map?movie=${view.id}`} />}
+                  >
+                    <NetworkIcon data-icon="inline-start" />
+                    {t.viewInMovieMap}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
                   className="w-fit"
-                  render={<a href={`/map?movie=${view.id}`} />}
+                  render={<a href={`/${mediaType}/${view.id}`} />}
                 >
-                  <NetworkIcon data-icon="inline-start" />
-                  {t.viewInMovieMap}
+                  <ExternalLinkIcon data-icon="inline-start" />
+                  {t.viewFullPage}
                 </Button>
-              )}
+              </div>
             </DialogHeader>
             <DialogDescription className="mt-2">
               {view.overview || t.noOverview}
@@ -353,7 +423,7 @@ export function MovieDetailsDialog({
             {view.cast.length > 0 && (
               <div className="mt-4 space-y-2">
                 <p className="text-sm font-medium">{t.cast}</p>
-                <div className="flex gap-3 overflow-x-auto pb-1">
+                <div className="flex gap-3 overflow-x-auto scroll-thin pb-1">
                   {view.cast.map((member) => (
                     <a
                       key={member.personId}

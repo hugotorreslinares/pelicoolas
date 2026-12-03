@@ -1,4 +1,5 @@
 ---
+import { setCdnCache } from "@/lib/cdnCache";
 import Layout from "@/layouts/Layout.astro";
 import { SearchTabs } from "@/components/search/SearchTabs";
 import { getTrendingMovies } from "@/lib/tmdb/movies";
@@ -8,6 +9,7 @@ import { getDictionary } from "@/i18n";
 
 const locale = Astro.locals.locale;
 const t = getDictionary(locale);
+setCdnCache(Astro.response.headers, 86400);
 
 // Best-effort, same pattern as the home dashboard: if TMDB is down, the
 // search page still renders fine without the trending fallback content.
@@ -23,12 +25,9 @@ try {
 }
 ---
 
-<Layout
-  title="Search — Pelicoolas"
-  description="Search actors, directors, movies, and TV shows — follow filmographies or add titles to your watchlist."
->
+<Layout title={t.search.pageTitle} description={t.search.metaDescription}>
   <div class="space-y-6 py-8 text-center">
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+    <h1 class="text-3xl font-display font-bold tracking-tight sm:text-4xl">
       {t.search.pageHeading}
     </h1>
     <SearchTabs

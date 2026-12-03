@@ -44,7 +44,7 @@ export function PersonPhotoGallery({
       })
       .then((data: { images: readonly string[] }) => setImages(data.images))
       .catch(() => setError(t.personHeader.couldntLoadPhotos));
-  }, [open, personId]);
+  }, [open, personId, t]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,7 +62,7 @@ export function PersonPhotoGallery({
           }
         >
           <XIcon className="size-5" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t.common.close}</span>
         </DialogClose>
 
         <DialogTitle>{personName}</DialogTitle>

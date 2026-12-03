@@ -108,6 +108,11 @@ export const tmdbMovieDetailsResponseSchema = z.object({
   id: z.number(),
   title: z.string(),
   poster_path: z.string().nullable(),
+  backdrop_path: z.string().nullable().optional(),
+  belongs_to_collection: z
+    .object({ id: z.number(), name: z.string() })
+    .nullable()
+    .optional(),
   release_date: z.string().optional(),
   overview: z.string().nullable(),
   runtime: z.number().nullable(),
@@ -128,10 +133,34 @@ export const tmdbMovieDetailsResponseSchema = z.object({
           profile_path: z.string().nullable(),
         }),
       ),
+      crew: z
+        .array(z.object({ id: z.number(), name: z.string(), job: z.string() }))
+        .optional(),
     })
     .optional(),
   // Present because getMovieDetails requests append_to_response includes
   // "watch/providers" — key has a literal slash, TMDB's own naming.
+  videos: z
+    .object({
+      results: z.array(
+        z.object({
+          key: z.string(),
+          name: z.string().optional(),
+          site: z.string(),
+          type: z.string(),
+          official: z.boolean().optional(),
+        }),
+      ),
+    })
+    .optional(),
+  images: z
+    .object({ backdrops: z.array(z.object({ file_path: z.string() })) })
+    .optional(),
+  keywords: z
+    .object({
+      keywords: z.array(z.object({ id: z.number(), name: z.string() })),
+    })
+    .optional(),
   "watch/providers": tmdbWatchProvidersResponseSchema.optional(),
 });
 export type TmdbMovieDetailsResponse = z.infer<
@@ -172,11 +201,15 @@ export const tmdbTVDetailsResponseSchema = z.object({
   id: z.number(),
   name: z.string(),
   poster_path: z.string().nullable(),
+  backdrop_path: z.string().nullable().optional(),
   first_air_date: z.string().optional(),
   overview: z.string().nullable(),
   number_of_seasons: z.number().nullable().optional(),
   number_of_episodes: z.number().nullable().optional(),
   vote_average: z.number().optional(),
+  created_by: z
+    .array(z.object({ id: z.number(), name: z.string() }))
+    .optional(),
   genres: z.array(z.object({ id: z.number(), name: z.string() })),
   // Present because getTVDetails requests append_to_response=credits,external_ids.
   credits: z
@@ -192,6 +225,74 @@ export const tmdbTVDetailsResponseSchema = z.object({
     })
     .optional(),
   external_ids: z.object({ imdb_id: z.string().nullable() }).optional(),
+  videos: z
+    .object({
+      results: z.array(
+        z.object({
+          key: z.string(),
+          name: z.string().optional(),
+          site: z.string(),
+          type: z.string(),
+          official: z.boolean().optional(),
+        }),
+      ),
+    })
+    .optional(),
+  images: z
+    .object({ backdrops: z.array(z.object({ file_path: z.string() })) })
+    .optional(),
   "watch/providers": tmdbWatchProvidersResponseSchema.optional(),
 });
 export type TmdbTVDetailsResponse = z.infer<typeof tmdbTVDetailsResponseSchema>;
+
+// /discover/movie with a required release_date (filtered server-side to dated releases).
+export const tmdbUpcomingResponseSchema = z.object({
+  results: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      poster_path: z.string().nullable(),
+      release_date: z.string().optional(),
+      vote_average: z.number().optional(),
+      genre_ids: z.array(z.number()).optional(),
+    }),
+  ),
+});
+
+export const tmdbCollectionResponseSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  overview: z.string().nullable().optional(),
+  poster_path: z.string().nullable(),
+  backdrop_path: z.string().nullable().optional(),
+  parts: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      poster_path: z.string().nullable(),
+      release_date: z.string().optional(),
+      vote_average: z.number().optional(),
+      genre_ids: z.array(z.number()).optional(),
+    }),
+  ),
+});
+
+export const tmdbKeywordResponseSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+});
+
+/** /discover/movie page (title + release_date; shared by genre, keyword and now-playing lists). */
+export const tmdbMovieListResponseSchema = z.object({
+  total_pages: z.number().optional(),
+  results: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      poster_path: z.string().nullable(),
+      release_date: z.string().optional(),
+      vote_average: z.number().optional(),
+      genre_ids: z.array(z.number()).optional(),
+    }),
+  ),
+});

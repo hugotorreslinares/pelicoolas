@@ -26,6 +26,7 @@ import type {
 } from "@/types/filmography";
 import type { FriendActivity } from "@/types/friends";
 import type { FilmographyMovie, TrendingMovie } from "@/types/movie";
+import { clampRating } from "@/lib/rating";
 import type {
   Follower,
   Following,
@@ -48,7 +49,7 @@ function followedPersonRef(userId: string, personId: number) {
 // (every doc written before TV support looks like this; no migration
 // needed), TV docs get a "tv-" prefix so the two can never collide in the
 // same collection.
-function mediaDocId(id: number, mediaType?: "movie" | "tv"): string {
+export function mediaDocId(id: number, mediaType?: "movie" | "tv"): string {
   return mediaType === "tv" ? `tv-${id}` : String(id);
 }
 
@@ -238,6 +239,32 @@ export async function addToWatchlist(
   });
 }
 
+const BATCH_CHUNK_SIZE = 400; // Firestore's batch limit is 500 writes — leaves headroom
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
+  return out;
+}
+
+/** Bulk watchlist import (e.g. from a Letterboxd/IMDb export) — chunked batched writes instead of one `addToWatchlist` call per movie. */
+export async function addManyToWatchlist(
+  userId: string,
+  movies: readonly Omit<WatchlistMovie, "addedAt">[],
+): Promise<void> {
+  for (const group of chunk(movies, BATCH_CHUNK_SIZE)) {
+    const batch = writeBatch(requireDb());
+    for (const movie of group) {
+      batch.set(watchlistMovieRef(userId, movie.tmdbId, movie.mediaType), {
+        ...movie,
+        addedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+}
+
 export async function removeFromWatchlist(
   userId: string,
   movieId: number,
@@ -351,12 +378,14 @@ export async function exportUserData(
 export function subscribeToWatchlist(
   userId: string,
   callback: (movies: readonly WatchlistMovie[]) => void,
+  onError?: (error: Error) => void,
 ): () => void {
   return onSnapshot(
     collection(requireDb(), "users", userId, "watchlist"),
     (snapshot) => {
       callback(snapshot.docs.map((d) => d.data() as WatchlistMovie));
     },
+    onError,
   );
 }
 
@@ -455,6 +484,23 @@ export async function markMovieSeen(
   });
 }
 
+/** Bulk watched-import (e.g. from a Letterboxd/IMDb export) — see addManyToWatchlist. */
+export async function markManySeen(
+  userId: string,
+  movies: readonly Omit<SeenMovie, "watchedAt">[],
+): Promise<void> {
+  for (const group of chunk(movies, BATCH_CHUNK_SIZE)) {
+    const batch = writeBatch(requireDb());
+    for (const movie of group) {
+      batch.set(seenMovieRef(userId, movie.tmdbId, movie.mediaType), {
+        ...movie,
+        watchedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+}
+
 export async function unmarkMovieSeen(
   userId: string,
   movieId: number,
@@ -512,6 +558,30 @@ export async function setSeenGenres(
   mediaType?: "movie" | "tv",
 ): Promise<void> {
   await updateDoc(seenMovieRef(userId, movieId, mediaType), { genreIds });
+}
+
+// "Crispetas" (1-5 popcorn) rating — lives on the same `seen` doc as the
+// watched record itself, so it's only settable once the movie has actually
+// been marked watched (updateDoc fails if the doc doesn't exist yet) and
+// disappears along with it if the movie is later unmarked.
+export async function setMovieRating(
+  userId: string,
+  movieId: number,
+  rating: number,
+  mediaType?: "movie" | "tv",
+): Promise<void> {
+  await updateDoc(seenMovieRef(userId, movieId, mediaType), {
+    rating: clampRating(rating),
+  });
+}
+
+export async function getMovieRating(
+  userId: string,
+  movieId: number,
+  mediaType?: "movie" | "tv",
+): Promise<number | null> {
+  const snapshot = await getDoc(seenMovieRef(userId, movieId, mediaType));
+  return (snapshot.data() as SeenMovie | undefined)?.rating ?? null;
 }
 
 // --- Follow other users --------------------------------------------------

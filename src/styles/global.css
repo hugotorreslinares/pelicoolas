@@ -2,11 +2,18 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource/limelight";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-logo: "Limelight", Georgia, serif;
+  --color-cinema: var(--cinema);
+  --color-cinema-foreground: var(--cinema-foreground);
   --font-sans: "Geist Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -49,11 +56,11 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.985 0.006 85);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: oklch(0.995 0.004 85);
   --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.995 0.004 85);
   --popover-foreground: oklch(0.145 0 0);
   /* The one accent color in the whole app — matches the logo's exact
      film-strip orange (oklch derived from its rgb(253,160,0)), the only
@@ -62,23 +69,27 @@
      bg-primary. Contrast-checked against --primary-foreground: 6.2:1. */
   --primary: oklch(0.5 0.17 69);
   --primary-foreground: oklch(0.99 0.005 90);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.955 0.01 85);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
+  --muted: oklch(0.955 0.01 85);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --accent: oklch(0.955 0.01 85);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.915 0.012 85);
+  --input: oklch(0.915 0.012 85);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  /* Second accent: theatre-curtain garnet, reserved for "watched". Contrast vs
+     its foreground ≥ 6:1. */
+  --cinema: oklch(0.38 0.13 17);
+  --cinema-foreground: oklch(0.99 0.005 90);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(0.975 0.008 85);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -89,19 +100,19 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.15 0.006 60);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.21 0.008 60);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.21 0.008 60);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.78 0.17 69);
   --primary-foreground: oklch(0.18 0.02 45);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.275 0.01 60);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.275 0.01 60);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --accent: oklch(0.275 0.01 60);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
@@ -112,7 +123,9 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --cinema: oklch(0.58 0.16 17);
+  --cinema-foreground: oklch(0.98 0.005 17);
+  --sidebar: oklch(0.21 0.008 60);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.78 0.17 69);
   --sidebar-primary-foreground: oklch(0.18 0.02 45);
@@ -153,6 +166,80 @@
     @apply transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md;
   }
 
+  /* Posters rise and fade in one after another (first 12 staggered by 40ms).
+     Opt-in per grid via the `stagger-in` class; skipped entirely for users
+     who prefer reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stagger-in > * {
+      animation: rise-in 0.4s ease-out both;
+    }
+    .stagger-in > :nth-child(2) {
+      animation-delay: 40ms;
+    }
+    .stagger-in > :nth-child(3) {
+      animation-delay: 80ms;
+    }
+    .stagger-in > :nth-child(4) {
+      animation-delay: 120ms;
+    }
+    .stagger-in > :nth-child(5) {
+      animation-delay: 160ms;
+    }
+    .stagger-in > :nth-child(6) {
+      animation-delay: 200ms;
+    }
+    .stagger-in > :nth-child(7) {
+      animation-delay: 240ms;
+    }
+    .stagger-in > :nth-child(8) {
+      animation-delay: 280ms;
+    }
+    .stagger-in > :nth-child(9) {
+      animation-delay: 320ms;
+    }
+    .stagger-in > :nth-child(10) {
+      animation-delay: 360ms;
+    }
+    .stagger-in > :nth-child(11) {
+      animation-delay: 400ms;
+    }
+    .stagger-in > :nth-child(n + 12) {
+      animation-delay: 440ms;
+    }
+
+    /* One-shot bounce when a toggle (watched/watchlist) turns on. */
+    .pop {
+      animation: pop 0.35s ease-out;
+    }
+  }
+
+  /* Thin, theme-matched scrollbar for horizontal poster/avatar strips —
+     replaces the default OS scrollbar (thick, flat gray, ignores the
+     theme) with a slim rounded thumb using --muted-foreground, faint at
+     rest and clearer on hover. Firefox via scrollbar-width/-color,
+     Chromium/Safari via the ::-webkit-scrollbar pseudo-elements. */
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+  .scroll-thin::-webkit-scrollbar {
+    height: 6px;
+  }
+  .scroll-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background-color: color-mix(
+      in oklch,
+      var(--muted-foreground) 50%,
+      transparent
+    );
+    border-radius: 999px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+
   /*
    * Old-film sprocket holes running down the page edges — purely decorative
    * page-frame identity, not tied to any element's layout. Fixed to the
@@ -186,5 +273,28 @@
   }
   .film-perforations-right {
     right: 3px;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
   }
 }

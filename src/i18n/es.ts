@@ -6,13 +6,17 @@ export const es: Dictionary = {
   nav: {
     search: "Buscar",
     myFilmographies: "Mis filmografías",
+    filmographiesShort: "Filmografías",
     watched: "Vistas",
     watchlist: "Watchlist",
     connections: "Conexiones",
     friends: "Amigos",
     movieMap: "Movie Map",
+    upcoming: "Estrenos",
+    trending: "Tendencias",
     menu: "Menú",
     lists: "Listas",
+    myLists: "Mis listas",
     halloween: "Halloween",
   },
   account: {
@@ -22,6 +26,7 @@ export const es: Dictionary = {
     myProfile: "Mi perfil",
     myBoard: "Mi tablón de recomendaciones",
     inviteFriend: "Invitar a un amigo",
+    importMovies: "Importar películas",
     exportData: "Exportar datos",
     exporting: "Exportando…",
     signOut: "Cerrar sesión",
@@ -83,6 +88,7 @@ export const es: Dictionary = {
     search: "Buscar",
     noImage: "Sin imagen",
     nothingHereYet: "Todavía no hay nada aquí.",
+    close: "Cerrar",
   },
   dashboard: {
     heading: "Mis filmografías",
@@ -109,6 +115,14 @@ export const es: Dictionary = {
     findPerson: "Busca un actor o director cuyas películas quieras explorar.",
     yourYearInFilm: "Tu año en el cine",
     almostThere: "Casi lo logras",
+    upcomingChallenge: "Ponte al día antes del estreno",
+    premiereIn: (title, days) =>
+      days === 0
+        ? `— ${title} se estrena hoy`
+        : `— ${title} se estrena en ${days} ${days === 1 ? "día" : "días"}`,
+    remainingBefore: (remaining, watched, released) =>
+      `Te faltan ${remaining} por ver (${watched}/${released} vistas)`,
+    caughtUp: "¡Estás al día! No te falta nada por ver antes del estreno.",
     moviesToComplete: (remaining) =>
       `— faltan ${remaining} ${remaining === 1 ? "película" : "películas"}`,
     peopleFollowing: (count) => `${count} personas que sigues`,
@@ -122,6 +136,8 @@ export const es: Dictionary = {
   },
   watched: {
     heading: "Vistas",
+    metaDescription:
+      "Todas las películas que marcaste como vistas, sin importar el actor, director o cómo llegaste a ellas.",
     signInPrompt: "Inicia sesión para ver todo lo que marcaste como visto.",
     emptyHeading: "Todavía no marcaste nada como visto.",
     emptyBody:
@@ -131,12 +147,22 @@ export const es: Dictionary = {
     otherGenre: "Otro",
     byYear: "Por año",
     byPerson: "Por persona",
+    ratingFilterAll: "Todas",
+    ratingFilterRated: "Calificadas",
+    ratingFilterUnrated: "No calificadas",
+    sortDefault: "Orden normal",
+    sortByRating: "Mejor calificadas",
     expandAll: "Expandir todo",
     collapseAll: "Colapsar todo",
   },
   watchlist: {
     heading: "Watchlist",
+    metaDescription:
+      "Películas que guardaste de las filmografías que sigues, listas para ver después.",
     myWatchlist: "Mi Watchlist",
+    couldntLoad:
+      "No pudimos cargar tu watchlist. Revisa tu conexión e intenta de nuevo.",
+    retry: "Reintentar",
     signInPrompt: "Inicia sesión para guardar películas en tu radar.",
     emptyHeading: "Tu watchlist está vacía.",
     emptyBody:
@@ -182,6 +208,9 @@ export const es: Dictionary = {
     filterAll: "Todas",
     filterUnwatched: "No vistas",
     filterWatched: "Vistas",
+    progressCount: (watched, total) => `${watched} / ${total} películas`,
+    progressPending: (remaining) => `${remaining} películas por ver`,
+    loadingProgress: "Cargando progreso…",
   },
   profile: {
     pelicoolasUser: "Usuario de Pelicoolas",
@@ -319,8 +348,14 @@ export const es: Dictionary = {
     couldntSendInvite: "No se pudo enviar la invitación. Intenta de nuevo.",
     inviteSentTo: (username) => `Invitación enviada a @${username}`,
     pageHeading: "Buscar actores, directores, películas y series",
+    pageTitle: "Buscar — Pelicoolas",
+    metaDescription:
+      "Busca actores, directores, películas y series — sigue filmografías o agrega títulos a tu watchlist.",
   },
   friends: {
+    heading: "Amigos",
+    metaDescription:
+      "Mira lo que las personas que sigues han visto, agregado a su watchlist o recomendado recientemente.",
     followRequests: (count) => `Solicitudes de seguimiento (${count})`,
     deny: "Rechazar",
     approve: "Aprobar",
@@ -337,7 +372,8 @@ export const es: Dictionary = {
     couldntSendRetry: "No se pudo enviar la invitación. Intenta de nuevo.",
     inviteSentTo: (email) => `Invitación enviada a ${email}`,
     title: "Invitar a un amigo",
-    description: "Envía una invitación por email para unirse a Pelicoolas.",
+    description:
+      "Envía una invitación por email para unirse a Pelicoolas — los dos desbloquean una insignia cuando se una.",
     emailPlaceholder: "amigo@ejemplo.com",
     messagePlaceholder: "Agrega un mensaje personal (opcional)",
     sending: "Enviando…",
@@ -356,8 +392,30 @@ export const es: Dictionary = {
     remaining: (watched, total, remaining) =>
       `${watched} / ${total} · ${remaining} por ver`,
   },
+  department: {
+    acting: "Actuación",
+    directing: "Dirección",
+    writing: "Guion",
+    production: "Producción",
+    sound: "Sonido",
+    camera: "Cámara",
+    art: "Arte",
+    costumeMakeUp: "Vestuario y maquillaje",
+    editing: "Edición",
+    visualEffects: "Efectos visuales",
+    crew: "Equipo técnico",
+    lighting: "Iluminación",
+  },
   personHeader: {
     viewPhotosOf: (name) => `Ver fotos de ${name}`,
+    backToWatchlist: "Volver a tu watchlist",
+    backToFilmographies: "Volver a Mis filmografías",
+    backToSearch: "Volver a la búsqueda",
+    backToFilmography: "Volver a la filmografía anterior",
+    onThisDay: (year, title) =>
+      `Un día como hoy en ${year} se estrenó "${title}".`,
+    defaultBio: (name) =>
+      `Mira la filmografía completa de ${name} y lleva el registro de lo que ya viste.`,
     female: "Femenino",
     male: "Masculino",
     nonBinary: "No binario",
@@ -372,6 +430,17 @@ export const es: Dictionary = {
     alsoKnownAs: "También conocido como:",
     couldntLoadPhotos: "No se pudieron cargar las fotos. Intenta de nuevo.",
     noPhotosAvailable: "No hay fotos disponibles.",
+  },
+  notifications: {
+    label: "Notificaciones",
+    labelUnread: (count) => `Notificaciones, ${count} sin leer`,
+    loading: "Cargando notificaciones…",
+    empty:
+      "Todavía no tienes notificaciones — te avisamos cuando alguien que sigues saque película nueva o recomiende algo.",
+    newRelease: (name) => `${name} tiene película nueva`,
+    recommendedMovie: (name) => `${name} recomendó una película`,
+    recommendedShow: (name) => `${name} recomendó una serie`,
+    recommendedPerson: (name) => `${name} recomendó un actor o director`,
   },
   board: {
     yourRecommendations: "Tus recomendaciones",
@@ -404,6 +473,8 @@ export const es: Dictionary = {
   },
   connections: {
     heading: "Conexiones",
+    metaDescription:
+      "Mira cómo se conectan las películas y personas de tu filmografía — reparto compartido, actores que trabajaron juntos.",
     subtitle:
       "Cómo se cruzan la gente que sigues y las películas en las que aparecen.",
     tabPeople: "Gente que trabajó junta",
@@ -443,6 +514,8 @@ export const es: Dictionary = {
     atSizeLimit: " El mapa llegó a su límite de tamaño.",
     viewDetailsFor: (title) => `Ver detalles de ${title}`,
     viewDetails: "Ver detalles",
+    metaDescription:
+      "Explora películas a través de lo que se parece a ellas — sigue de una a otra con un clic.",
   },
   usernamePrompt: {
     invalidUsername: "3-20 caracteres: letras, números, guion bajo.",
@@ -465,8 +538,12 @@ export const es: Dictionary = {
     shareBadge: (label) => `Compartir insignia "${label}"`,
     shareBadgeTooltip: "Compartir insignia",
     badgeAlt: (label) => `Insignia "${label}"`,
+    justEarned: "Acabás de desbloquear esto — ¿la compartís?",
   },
   people: {
+    heading: "Personas",
+    metaDescription:
+      "Descubre personas en Pelicoolas, mira a quién sigues y quién te sigue.",
     discover: "Descubrir",
     following: "Siguiendo",
     followers: "Seguidores",
@@ -498,6 +575,7 @@ export const es: Dictionary = {
     removedFromWatchlist: (title) => `Quitaste ${title} del watchlist`,
   },
   heroes: {
+    seeDemo: "Ver cómo funciona",
     welcomeBody:
       "Sigue a tus actores y directores favoritos, lleva el registro de lo que ya viste, y no te pierdas lo próximo que estrenen.",
     searchActorsDirectors: "Buscar actores y directores",
@@ -506,6 +584,9 @@ export const es: Dictionary = {
       "Busca por username, envía una solicitud de seguimiento y mira qué están viendo, agregando y recomendando.",
     findFriendsCta: "Buscar amigos",
     newOnPelicoolas: "Nuevos en Pelicoolas",
+    betaBadge: "Beta",
+    betaNote:
+      "Estamos en beta — tus ideas ayudan a construir lo que sigue. Cuéntanos en Instagram @pelicool.as.",
   },
   friendsPage: {
     heading: "Amigos",
@@ -535,6 +616,12 @@ export const es: Dictionary = {
         : `Quitaste ${title} de tu tablón de recomendaciones`,
     couldntUpdate: (title) =>
       `No se pudo actualizar "${title}". Intenta de nuevo.`,
+    rateThisMovie: "Califica esta película",
+    rateCount: (n) =>
+      `Calificar con ${n} ${n === 1 ? "crispeta" : "crispetas"}`,
+    rated: (n) => `Calificaste con ${n} ${n === 1 ? "crispeta" : "crispetas"}`,
+    yourRating: "Tu calificación",
+    couldntRate: "No se pudo guardar tu calificación. Intenta de nuevo.",
     unknown: "Desconocido",
     minutes: (count) => `${count} min`,
     seasons: (count) => `${count} ${count === 1 ? "temporada" : "temporadas"}`,
@@ -544,6 +631,19 @@ export const es: Dictionary = {
     signInToTrack: (tv) =>
       `para llevar el registro, guardar o recomendar ${tv ? "series" : "películas"}`,
     viewInMovieMap: "Ver en Movie Map",
+    viewFullPage: "Ver página completa",
+    directedBy: "Dirigida por",
+    writtenBy: "Guion de",
+    musicBy: "Música de",
+    createdBy: "Creada por",
+    youMightLike: "También te podría gustar",
+    gallery: "Galería",
+    videos: "Videos",
+    openStill: (title) => `Ver un fotograma de ${title}`,
+    themes: "Temas",
+    watchTrailer: "Ver tráiler",
+    trailerOf: (title) => `${title} — tráiler`,
+    similarMovies: "Películas similares",
     noOverview: "No hay sinopsis disponible.",
     cast: "Reparto",
     whereToWatch: "Dónde verla",
@@ -585,6 +685,16 @@ export const es: Dictionary = {
     halloweenMarathon: "Maratón de Halloween",
     halloweenMarathonDesc:
       "Viste las 31 películas de terror antes del 31 de octubre.",
+    collectionComplete: (name) => `Completaste ${name}`,
+    collectionCompleteDesc: (name) => `Viste todas las películas de ${name}.`,
+    caughtUp: (name) => `Al día con ${name}`,
+    caughtUpDesc: (name) =>
+      `Viste todo lo de ${name} antes de su próximo estreno.`,
+    referralInviter: "Casamentero",
+    referralInviterDesc: "Un amigo que invitaste se unió a Pelicoolas.",
+    referralInvitee: "Bienvenida",
+    referralInviteeDesc:
+      "Te uniste a Pelicoolas por la invitación de un amigo.",
   },
   halloween: {
     heroTitle: "31 películas de terror antes del 31 de octubre",
@@ -592,6 +702,8 @@ export const es: Dictionary = {
       "Arma tu lista de Halloween, mira una al día y gana la insignia Maratón de Halloween.",
     heroCta: "Armar mi lista",
     heading: "Reto de Halloween",
+    metaDescription:
+      "31 películas de terror para ver antes del 31 de octubre. Arma tu lista y gana la insignia Maratón de Halloween.",
     subtitle: "31 películas de terror para ver antes del 31 de octubre.",
     daysLeft: (n) => `${n} ${n === 1 ? "día" : "días"} restantes`,
     signInPrompt: "Inicia sesión para armar tu lista de Halloween.",
@@ -614,6 +726,8 @@ export const es: Dictionary = {
     deselect: (title) => `Quitar ${title} de la lista`,
     share: "Compartir mi lista",
     selectForMe: "Elegir por mí",
+    loadMore: "Cargar más",
+    loadingMore: "Cargando…",
     searchPlaceholder: "Busca una película para agregar…",
     searchAria: "Buscar películas para agregar a tu lista",
     noResults: "No se encontraron películas.",
@@ -637,5 +751,251 @@ export const es: Dictionary = {
       "Invita a un amigo a seguirte — vas a ver qué tan parecidos son sus gustos de cine a los tuyos.",
     invitePromptCta: "Invitar a un amigo",
     invitePromptDismiss: "Ahora no",
+  },
+  wrapped: {
+    metaDescription:
+      "Tus estadísticas personales de lo visto entre todos los que sigues.",
+    signInToSeeStats: "Inicia sesión para ver tus estadísticas.",
+    emptyFollowSomeone:
+      "Sigue a alguien y marca algunas películas como vistas para ver tus estadísticas aquí.",
+    emptyMarkSome:
+      "Marca algunas películas como vistas para ver tus estadísticas aquí.",
+    moviesWatched: "Películas vistas",
+    mostWatched: "Más vista",
+    movieCount: (count) => `${count} películas`,
+    favoriteDecade: "Década favorita",
+    moviesFromThen: (count) => `${count} películas de esa época`,
+  },
+  privacy: {
+    title: "Privacidad y datos — Pelicoolas",
+    metaDescription:
+      "Qué recopila Pelicoolas, por qué, y tus derechos sobre tus datos.",
+    heading: "Privacidad y datos",
+    lastUpdated: "Última actualización: septiembre 2026",
+    noSellHeading: "No vendemos ni compartimos tus datos",
+    noSellBody:
+      "Pelicoolas no vende, alquila ni comparte tus datos personales con anunciantes, corredores de datos, ni terceros con fines de mercadeo. No corremos publicidad. Tus datos solo llegan a los proveedores de abajo, y solo para que la app funcione.",
+    whatWeCollectHeading: "Qué recopilamos",
+    accountInfoLabel: "Datos de tu cuenta",
+    accountInfoBody:
+      "tu nombre, correo y foto de perfil, desde Google Sign-In. Nunca vemos ni guardamos tu contraseña de Google.",
+    activityLabel: "Tu actividad en la app",
+    activityBody:
+      "personas que sigues, películas que marcas como vistas o agregas a tu watchlist, insignias que ganas. Esto es lo que hace funcionar la app — el seguimiento de filmografías.",
+    publicProfileLabel: "Perfil público",
+    publicProfileBefore:
+      "si usas la función de seguir a otros usuarios, tu nombre y foto quedan visibles para cualquiera que tenga el link de tu perfil (",
+    publicProfileAfter:
+      "). Tus películas vistas y tu watchlist solo son visibles para quienes hayas aprobado como seguidores. Nada más es público a menos que lo compartas tú mismo (por ejemplo, tu tablón de recomendaciones).",
+    analyticsLabel: "Analítica básica de uso",
+    analyticsBody:
+      "vistas de página y métricas de rendimiento vía Vercel Analytics — datos agregados, no ligados a tu identidad más allá de lo necesario para mostrar una gráfica.",
+    whoElseHeading: "Quién más toca tus datos",
+    firebaseLabel: "Firebase (Google)",
+    firebaseBody:
+      "aloja nuestra base de datos y maneja el inicio de sesión. Ahí viven tu cuenta y los datos de la app.",
+    vercelLabel: "Vercel",
+    vercelBody: "aloja la app en sí y su analítica.",
+    tmdbLabel: "TMDB",
+    tmdbBody:
+      "consultamos la API de TMDB del lado del servidor para datos de películas y personas (pósters, reparto, calificaciones). No le enviamos a TMDB ninguna información que te identifique — solo los IDs de película/persona necesarios para traer datos públicos.",
+    noAdvertisingBody:
+      "Ninguno de estos proveedores tiene permitido usar tus datos para su propia publicidad.",
+    cookiesHeading: "Cookies y almacenamiento local",
+    cookiesBody:
+      "Usamos el almacenamiento local de tu navegador para cosas como tu preferencia de tema, ajustes de vista, y caché sin conexión (esta app funciona como PWA instalable). No usamos cookies de rastreo ni cookies de publicidad de terceros.",
+    yourRightsHeading: "Tus derechos",
+    accessExportLabel: "Acceso y exportación",
+    accessExportBody: (exportDataLabel) =>
+      `descarga todo lo que has guardado, cuando quieras, desde el menú de tu cuenta ("${exportDataLabel}").`,
+    deletionLabel: "Eliminación",
+    deletionBody:
+      "escríbenos (abajo) para pedir la eliminación completa de tu cuenta, y borramos tus datos de nuestra base de datos.",
+    correctionLabel: "Corrección",
+    correctionBody:
+      "tu nombre y foto vienen de Google; actualízalos allá y se sincronizan aquí la próxima vez que inicies sesión.",
+    gdprCcpaBody:
+      "Si estás en la UE/Reino Unido, esto corresponde a tus derechos GDPR de acceso, borrado y portabilidad de datos. Si estás en California, esto cubre tus derechos bajo la CCPA — y para que quede explícito: no vendemos tu información personal.",
+    childrenHeading: "Menores de edad",
+    childrenBody:
+      "Pelicoolas no está dirigido a menores de 13 años, y no recopilamos datos suyos a sabiendas.",
+    contactHeading: "Contacto",
+    contactBody:
+      "¿Preguntas sobre esta política o quieres hacer una solicitud sobre tus datos? Escríbenos vía la información de contacto en el repositorio de GitHub de la app.",
+  },
+  browse: {
+    genreTitle: (name) => `Películas de ${name}`,
+    genreDescription: (name) =>
+      `Las películas de ${name.toLowerCase()} más populares ahora mismo. Abre una para ver el reparto, dónde verla y guardarla en tu watchlist.`,
+    keywordTitle: (name) => `Películas sobre: ${name}`,
+    keywordDescription: (name) =>
+      `Películas populares con la etiqueta "${name}". Abre una para ver el reparto y dónde verla.`,
+    notFound: "No encontramos esa lista.",
+    pagination: "Paginación",
+    previous: "Anterior",
+    next: "Siguiente",
+    pageOf: (page, total) => `Página ${page} de ${total}`,
+  },
+  trending: {
+    heading: "Tendencias",
+    metaDescription:
+      "Lo que la gente está viendo ahora: películas en cines cerca de ti y lo que es tendencia hoy.",
+    subtitle: "Lo que todos están viendo, actualizado durante el día.",
+    inTheaters: (country) => `En cines en ${country}`,
+    moviesToday: "Películas en tendencia hoy",
+    showsToday: "Series en tendencia hoy",
+  },
+  collection: {
+    label: "Saga",
+    movieCount: (n) => `${n} ${n === 1 ? "película" : "películas"}`,
+    metaDescription: (name, n) =>
+      `${name}: las ${n} películas en orden de estreno. Marca cuáles has visto.`,
+    notFound: "No encontramos esa saga.",
+    comingSoon: "Próximamente",
+    unknownYear: "Por confirmar",
+    progress: (watched, total) => `${watched} de ${total} películas vistas`,
+    complete: "¡Completaste toda la saga!",
+    partOf: (name) => `Parte de ${name}`,
+  },
+  upcoming: {
+    heading: "Próximos estrenos",
+    metaDescription:
+      "Películas que llegan pronto a cines, por fecha de estreno. Guarda en tu watchlist las que no te quieras perder.",
+    subtitle: "Llegan pronto a cines — guarda las que no te quieras perder.",
+    couldntLoad: "No pudimos cargar los estrenos. Intenta más tarde.",
+    today: "Hoy",
+    tomorrow: "Mañana",
+    inDays: (n) => `En ${n} días`,
+  },
+  demo: {
+    title: "Mira cómo funciona Pelicoolas",
+    metaDescription:
+      "Un vistazo a seguir filmografías en Pelicoolas: sigue a un actor o director, marca lo que ya viste y mira exactamente qué te falta.",
+    sampleHeading: "Así se ve tu progreso",
+    sampleBody:
+      "Datos de ejemplo — sigue a cualquier actor o director y tus películas se marcan así.",
+    progress: (watched, total) => `${watched} de ${total} películas vistas`,
+  },
+  signInHero: {
+    sections: {
+      demo: {
+        title: "Tu progreso de cine, siempre visible",
+        body: "Sigue a los actores y directores que amas, marca lo que ya viste y mira cuánto falta para completar su filmografía.",
+      },
+      watchlist: {
+        title: "Tu watchlist",
+        body: "Guarda las películas y series que quieres ver después, mira cuánto duran y no pierdas ninguna recomendación.",
+      },
+      watched: {
+        title: "Todo lo que has visto",
+        body: "Tu historial completo en un solo lugar: filtra por género, agrupa por año o por persona y califica cada película con crispetas.",
+      },
+      friends: {
+        title: "Mira qué ven tus amigos",
+        body: "Sigue a tus amigos para ver su actividad, comparar gustos y descubrir los actores y directores que tienen en común.",
+      },
+      connections: {
+        title: "Conexiones entre películas",
+        body: "Descubre qué actores aparecen en las filmografías que sigues y cómo se conectan sus películas.",
+      },
+      people: {
+        title: "Gente en Pelicoolas",
+        body: "Encuentra a otros cinéfilos, síguelos y mira quién te sigue.",
+      },
+      lists: {
+        title: "Tus propias listas de películas",
+        body: 'Crea listas como "Found footage" o "Películas colombianas" y compártelas con un solo link.',
+      },
+      import: {
+        title: "Trae tus películas",
+        body: "Importa tu historial y tu watchlist de Letterboxd o IMDb de una sola vez, sin volver a escribirlas.",
+      },
+      halloween: {
+        title: "Reto de Halloween",
+        body: "Elige 31 películas de terror, mira una al día antes del 31 de octubre y gana la insignia Maratón de Halloween.",
+      },
+      wrapped: {
+        title: "Tu Wrapped de cine",
+        body: "Mira cuántas películas has visto, la persona que más sigues y tu década favorita.",
+      },
+    },
+  },
+  lists: {
+    heading: "Mis listas",
+    metaDescription: "Crea y comparte tus propias listas de películas.",
+    subtitle: "Crea y comparte tus propias listas de películas.",
+    signInPrompt: "Inicia sesión para crear y manejar tus listas.",
+    newListPlaceholder: "Nombre de la lista…",
+    create: "Crear lista",
+    creating: "Creando…",
+    couldntCreate: "No pudimos crear la lista. Intenta de nuevo.",
+    emptyState: "Todavía no tienes listas — crea una arriba.",
+    movieCount: (count) => `${count} ${count === 1 ? "película" : "películas"}`,
+    deleteList: "Eliminar lista",
+    deleteConfirm: (name) => `¿Eliminar "${name}"? Esto no se puede deshacer.`,
+    deleted: "Lista eliminada",
+    couldntDelete: "No pudimos eliminar la lista. Intenta de nuevo.",
+    renameList: "Renombrar lista",
+    renamePrompt: "Nuevo nombre",
+    couldntRename: "No pudimos renombrar la lista. Intenta de nuevo.",
+    notFound: "Esta lista no existe.",
+    backToLists: "Mis listas",
+    ownerSubtitle:
+      "Cualquiera con este link puede ver esta lista, sin necesidad de cuenta.",
+    visitorSubtitle:
+      "Una lista de películas compartida por un usuario de Pelicoolas.",
+    copyLinkToShare: "Copiar link para compartir",
+    copied: "¡Copiado!",
+    linkCopied: "Link copiado",
+    searchPlaceholder: "Busca una película para agregar…",
+    searchAria: "Busca una película para agregar",
+    searchError: "No pudimos buscar. Intenta de nuevo.",
+    noResults: "Sin resultados.",
+    searchResults: "Resultados de la búsqueda",
+    inThisList: (count) =>
+      `En esta lista${count !== null ? ` (${count})` : ""}`,
+    added: (title) => `Agregaste ${title}`,
+    addTo: (title) => `Agregar ${title} a esta lista`,
+    couldntAdd: (title) => `No pudimos agregar "${title}". Intenta de nuevo.`,
+    removed: (title) => `Quitaste ${title}`,
+    couldntRemove: (title) => `No pudimos quitar "${title}". Intenta de nuevo.`,
+    removeFrom: (title) => `Quitar ${title} de esta lista`,
+    emptyOwner: "Todavía no hay nada acá — busca arriba y agrega una película.",
+    emptyVisitor: "Esta lista está vacía por ahora.",
+    trackYourOwn: "Arma tus propias listas de películas para compartir.",
+    tryPelicoolas: "Probar Pelicoolas",
+    viewDetailsFor: (title) => `Ver detalles de ${title}`,
+    noPoster: "Sin póster",
+    unknown: "Desconocido",
+  },
+  import: {
+    heading: "Importa tus películas",
+    subtitle:
+      "¿Ya llevas registro de lo que has visto en otra parte? Trae todo de una vez.",
+    signInPrompt: "Inicia sesión para importar tus películas.",
+    chooseFile: "Elige un archivo CSV",
+    supportedFormats:
+      "Exportaciones de Letterboxd (watched.csv, watchlist.csv) o IMDb (ratings.csv, WATCHLIST.csv).",
+    couldntRead:
+      "No encontramos una columna de título en ese archivo. Verifica que sea una exportación sin modificar.",
+    rowsFound: (n) =>
+      `Encontramos ${n} ${n === 1 ? "película" : "películas"} en el archivo.`,
+    destWatchlist: "Agregar a watchlist",
+    destWatched: "Marcar como vistas",
+    matchOnTmdb: "Buscarlas en TMDB",
+    matching: "Buscando…",
+    couldntMatch: "No pudimos buscar tus películas. Intenta de nuevo.",
+    matchSummary: (matched, total) =>
+      `Encontramos ${matched} de ${total}. Desmarca las que no quieras importar.`,
+    notFound: "no encontrada",
+    include: (title) => `Incluir ${title}`,
+    exclude: (title) => `Excluir ${title}`,
+    importSelected: (n) =>
+      `Importar ${n} ${n === 1 ? "película" : "películas"}`,
+    importing: "Importando…",
+    couldntImport: "No pudimos importar tus películas. Intenta de nuevo.",
+    imported: (n) => `Importaste ${n} ${n === 1 ? "película" : "películas"}`,
+    viewWatchlist: "Ver watchlist",
+    viewWatched: "Ver vistas",
   },
 };

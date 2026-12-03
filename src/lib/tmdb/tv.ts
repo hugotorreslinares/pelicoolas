@@ -6,7 +6,13 @@ import {
   tmdbTVDetailsResponseSchema,
 } from "@/types/tmdb";
 import type { TrendingMovie, TVDetails } from "@/types/movie";
-import { toReleaseYear, toWatchProviders } from "./movies";
+import {
+  pickClips,
+  pickStills,
+  pickTrailerKey,
+  toReleaseYear,
+  toWatchProviders,
+} from "./movies";
 
 const TRENDING_LIMIT = 10;
 
@@ -44,6 +50,55 @@ export async function searchTV(
   }));
 }
 
+/** What's trending today (not the weekly list the home uses). */
+export async function getTrendingTVToday(): Promise<readonly TrendingMovie[]> {
+  const data = await tmdbFetch(
+    "/trending/tv/day",
+    tmdbTrendingTVResponseSchema,
+  );
+  return data.results.slice(0, 18).map((show) => ({
+    tmdbMovieId: show.id,
+    title: show.name,
+    posterPath: show.poster_path,
+    releaseYear: toReleaseYear(show.first_air_date),
+    voteAverage: show.vote_average ?? null,
+    genreIds: show.genre_ids ?? [],
+    mediaType: "tv" as const,
+  }));
+}
+
+/** TMDB's recommendations for a show (empty list when it has none). */
+export async function getRecommendedTV(
+  tvId: number,
+): Promise<readonly TrendingMovie[]> {
+  const data = await tmdbFetch(
+    `/tv/${tvId}/recommendations`,
+    tmdbTrendingTVResponseSchema,
+  );
+  return data.results.slice(0, 12).map((show) => ({
+    tmdbMovieId: show.id,
+    title: show.name,
+    posterPath: show.poster_path,
+    releaseYear: toReleaseYear(show.first_air_date),
+    voteAverage: show.vote_average ?? null,
+    genreIds: show.genre_ids ?? [],
+    mediaType: "tv" as const,
+  }));
+}
+
+const POPULAR_TV_PAGES = 5; // mirrors getPopularMovieIds/getPopularPersonIds
+
+export async function getPopularTVIds(): Promise<readonly number[]> {
+  const pages = await Promise.all(
+    Array.from({ length: POPULAR_TV_PAGES }, (_, i) =>
+      tmdbFetch("/tv/popular", tmdbTrendingTVResponseSchema, {
+        page: String(i + 1),
+      }),
+    ),
+  );
+  return [...new Set(pages.flatMap((p) => p.results.map((r) => r.id)))];
+}
+
 const CAST_LIMIT = 10;
 
 export async function getTVDetails(
@@ -51,7 +106,9 @@ export async function getTVDetails(
   region: string,
 ): Promise<TVDetails> {
   const data = await tmdbFetch(`/tv/${tvId}`, tmdbTVDetailsResponseSchema, {
-    append_to_response: "credits,external_ids,watch/providers",
+    append_to_response: "credits,external_ids,watch/providers,videos,images",
+    include_image_language: "en,null",
+    include_video_language: "en,es",
   });
 
   const externalRatings = await getExternalRatings(data.external_ids?.imdb_id);
@@ -60,6 +117,10 @@ export async function getTVDetails(
     id: data.id,
     title: data.name,
     posterPath: data.poster_path,
+    backdropPath: data.backdrop_path ?? null,
+    trailerKey: pickTrailerKey(data.videos?.results),
+    stills: pickStills(data.images?.backdrops),
+    clips: pickClips(data.videos?.results),
     releaseYear: toReleaseYear(data.first_air_date),
     overview: data.overview,
     seasonCount: data.number_of_seasons ?? null,
@@ -67,6 +128,11 @@ export async function getTVDetails(
     voteAverage: data.vote_average ?? null,
     genres: data.genres.map((g) => g.name),
     genreIds: data.genres.map((g) => g.id),
+    crew: (data.created_by ?? []).map((c) => ({
+      personId: c.id,
+      name: c.name,
+      job: "Creator",
+    })),
     cast: (data.credits?.cast ?? []).slice(0, CAST_LIMIT).map((c) => ({
       personId: c.id,
       name: c.name,

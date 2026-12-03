@@ -66,10 +66,32 @@ export interface WatchProviders {
   readonly ads: readonly WatchProviderOption[];
 }
 
+export interface ClipVideo {
+  readonly key: string;
+  readonly name: string;
+  readonly type: string;
+}
+
+export interface CrewMember {
+  readonly personId: number;
+  readonly name: string;
+  /** TMDB job label, e.g. "Director", "Screenplay", "Original Music Composer", "Creator". */
+  readonly job: string;
+}
+
 export interface MovieDetails {
   readonly id: number;
   readonly title: string;
   readonly posterPath: string | null;
+  readonly backdropPath: string | null;
+  /** YouTube video key of the best official trailer, if TMDB lists one. */
+  readonly trailerKey: string | null;
+  /** Up to 12 backdrop stills and 8 extra YouTube clips (teasers, featurettes…). */
+  readonly stills: readonly string[];
+  readonly keywords: readonly { readonly id: number; readonly name: string }[];
+  readonly clips: readonly ClipVideo[];
+  /** The saga/collection this movie belongs to, if any. */
+  readonly collection: { readonly id: number; readonly name: string } | null;
   readonly releaseYear: number | null;
   readonly overview: string | null;
   readonly runtimeMinutes: number | null;
@@ -78,6 +100,8 @@ export interface MovieDetails {
   /** Same genres as `genres`, as TMDB ids — for filtering (see `lib/tmdb/genres.ts`) rather than display. */
   readonly genreIds: readonly number[];
   readonly cast: readonly CastMember[];
+  /** Key crew (director/writers/composer, or a show's creators). */
+  readonly crew: readonly CrewMember[];
   /** null when TMDB has no imdb_id for this movie, or OMDb has nothing/is unreachable — never blocks the rest of the details. */
   readonly externalRatings: ExternalRatings | null;
   readonly watchProviders: WatchProviders | null;
@@ -94,6 +118,12 @@ export interface TVDetails {
   readonly id: number;
   readonly title: string;
   readonly posterPath: string | null;
+  readonly backdropPath: string | null;
+  /** YouTube video key of the best official trailer, if TMDB lists one. */
+  readonly trailerKey: string | null;
+  /** Up to 12 backdrop stills and 8 extra YouTube clips (teasers, featurettes…). */
+  readonly stills: readonly string[];
+  readonly clips: readonly ClipVideo[];
   readonly releaseYear: number | null;
   readonly overview: string | null;
   readonly seasonCount: number | null;
@@ -102,6 +132,8 @@ export interface TVDetails {
   readonly genres: readonly string[];
   readonly genreIds: readonly number[];
   readonly cast: readonly CastMember[];
+  /** Key crew (director/writers/composer, or a show's creators). */
+  readonly crew: readonly CrewMember[];
   readonly externalRatings: ExternalRatings | null;
   readonly watchProviders: WatchProviders | null;
 }

@@ -68,10 +68,10 @@ export function MovieSearch({
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [query, mediaType]);
+  }, [query, mediaType, t]);
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <Input
         placeholder={
           mediaType === "tv"

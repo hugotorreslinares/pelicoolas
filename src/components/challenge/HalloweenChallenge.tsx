@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
+import { SignInHero } from "@/components/auth/SignInHero";
 import { toast } from "sonner";
 import { CheckIcon, Share2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoginButton } from "@/components/auth/LoginButton";
 import { FilmographyProgress } from "@/components/filmography/FilmographyProgress";
 import { MovieDetailsDialog } from "@/components/filmography/MovieDetailsDialog";
+import { adjacentItem } from "@/lib/adjacentItem";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useMovieActionState } from "@/lib/hooks/useMovieActionState";
@@ -18,6 +19,8 @@ import {
 import { awardBadgeOnce } from "@/lib/firebase/badges";
 import { shareContent } from "@/lib/shareProfile";
 import {
+  CANDIDATES_INITIAL,
+  CANDIDATES_STEP,
   HALLOWEEN_CHALLENGE_ID,
   HALLOWEEN_SIZE,
   daysLeft,
@@ -149,12 +152,14 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
   const [candidates, setCandidates] = useState<readonly TrendingMovie[] | null>(
     null,
   );
+  const [candidatesDone, setCandidatesDone] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [candidatesError, setCandidatesError] = useState(false);
   const [candidatesGen, setCandidatesGen] = useState(0);
   const [editing, setEditing] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<number>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [openMovieId, setOpenMovieId] = useState<number | null>(null);
+  const [openMovie, setOpenMovie] = useState<TrendingMovie | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<readonly TrendingMovie[] | null>(null);
   const [searchError, setSearchError] = useState(false);
@@ -185,12 +190,19 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
     if (!user || watchlist === null || !building || candidates) return;
     let cancelled = false;
     setCandidatesError(false);
-    fetch("/api/challenge/halloween")
+    fetch(`/api/challenge/halloween?offset=0&limit=${CANDIDATES_INITIAL}`)
       .then((r) => {
         if (!r.ok) throw new Error("request failed");
-        return r.json() as Promise<{ results: readonly TrendingMovie[] }>;
+        return r.json() as Promise<{
+          results: readonly TrendingMovie[];
+          done: boolean;
+        }>;
       })
-      .then((d) => !cancelled && setCandidates(d.results))
+      .then((d) => {
+        if (cancelled) return;
+        setCandidates(d.results);
+        setCandidatesDone(d.done);
+      })
       .catch(() => !cancelled && setCandidatesError(true));
     return () => {
       cancelled = true;
@@ -223,6 +235,27 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
       clearTimeout(timer);
     };
   }, [query]);
+
+  async function loadMore() {
+    if (!candidates) return;
+    setLoadingMore(true);
+    try {
+      const r = await fetch(
+        `/api/challenge/halloween?offset=${candidates.length}&limit=${CANDIDATES_STEP}`,
+      );
+      if (!r.ok) throw new Error("request failed");
+      const d = (await r.json()) as {
+        results: readonly TrendingMovie[];
+        done: boolean;
+      };
+      setCandidates([...candidates, ...d.results]);
+      setCandidatesDone(d.done || d.results.length === 0);
+    } catch {
+      toast.error(t.couldntLoad);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   // The pool to pick from: current list first (so edits keep them), then ranked candidates.
   const pool = useMemo(() => {
@@ -259,6 +292,7 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
   ).length;
   const done =
     challenge.length >= HALLOWEEN_SIZE && watchedCount >= challenge.length;
+  const challengeNav = adjacentItem(challenge, openMovie);
 
   useEffect(() => {
     if (!user || !done) return;
@@ -350,13 +384,7 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
     );
   }
   if (!user) {
-    return (
-      <div className="space-y-3">
-        {header}
-        <p className="text-muted-foreground">{t.signInPrompt}</p>
-        <LoginButton size="sm" locale={locale} />
-      </div>
-    );
+    return <SignInHero locale={locale} section="halloween" />;
   }
 
   const loading =
@@ -478,6 +506,17 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
             />
           ))}
         </div>
+        {!candidatesDone && (
+          <div className="flex justify-center">
+            <Button
+              variant="outline"
+              disabled={loadingMore}
+              onClick={() => void loadMore()}
+            >
+              {loadingMore ? t.loadingMore : t.loadMore}
+            </Button>
+          </div>
+        )}
       </div>
     );
   }
@@ -518,15 +557,22 @@ export function HalloweenChallenge({ locale }: HalloweenChallengeProps) {
           <ProgressCard
             key={m.tmdbMovieId}
             movie={m}
-            onOpen={() => setOpenMovieId(m.tmdbMovieId)}
+            onOpen={() => setOpenMovie(m)}
           />
         ))}
       </div>
-      {openMovieId !== null && (
+      {openMovie !== null && (
         <MovieDetailsDialog
-          movieId={openMovieId}
+          movieId={openMovie.tmdbMovieId}
           open
-          onOpenChange={(open) => !open && setOpenMovieId(null)}
+          onOpenChange={(open) => !open && setOpenMovie(null)}
+          onNavigate={(direction) => {
+            const target =
+              direction === 1 ? challengeNav.next : challengeNav.previous;
+            if (target) setOpenMovie(target);
+          }}
+          hasPrevious={challengeNav.previous !== null}
+          hasNext={challengeNav.next !== null}
         />
       )}
     </div>

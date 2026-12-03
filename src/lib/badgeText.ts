@@ -48,5 +48,29 @@ export function localizeBadge(badge: Badge, locale: Locale): Badge {
         label: t.fullRetrospective(name),
         description: t.fullRetrospectiveDesc(name),
       };
+    case "collection-complete":
+      return {
+        ...badge,
+        label: t.collectionComplete(badge.collectionName ?? ""),
+        description: t.collectionCompleteDesc(badge.collectionName ?? ""),
+      };
+    case "caught-up":
+      return {
+        ...badge,
+        label: t.caughtUp(name),
+        description: t.caughtUpDesc(name),
+      };
+    case "referral":
+      return badge.id === "referral-inviter"
+        ? {
+            ...badge,
+            label: t.referralInviter,
+            description: t.referralInviterDesc,
+          }
+        : {
+            ...badge,
+            label: t.referralInvitee,
+            description: t.referralInviteeDesc,
+          };
   }
 }

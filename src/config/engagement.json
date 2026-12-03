@@ -4,12 +4,16 @@
     "filmographyMilestones": true,
     "watchlistMilestones": true,
     "actorDirectorMilestones": true,
-    "decadeSpan": true
+    "decadeSpan": true,
+    "referral": true,
+    "caughtUp": true,
+    "collectionComplete": true
   },
   "nudges": {
     "cardAlmostThere": true,
     "dashboardAlmostThere": true,
-    "inviteFriendPrompt": true
+    "inviteFriendPrompt": true,
+    "upcomingChallenge": true
   },
   "wrapped": true,
   "onThisDay": true

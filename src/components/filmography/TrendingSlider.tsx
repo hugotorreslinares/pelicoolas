@@ -28,7 +28,7 @@ export function TrendingSlider({
   return (
     <div className="space-y-2 text-left">
       <p className="text-sm font-medium text-muted-foreground">{heading}</p>
-      <div className="flex gap-3 overflow-x-auto pb-1">
+      <div className="stagger-in flex gap-3 overflow-x-auto scroll-thin pb-1">
         {items.map((item, index) => (
           <TrendingCard
             locale={locale}
@@ -85,7 +85,7 @@ function TrendingCard({ locale, item, eager, onOpen }: TrendingCardProps) {
               // signed-out visitor — eager + high priority, rest stay lazy.
               loading={eager ? "eager" : "lazy"}
               fetchPriority={eager ? "high" : undefined}
-              className="aspect-[2/3] w-full object-cover transition-transform group-hover:scale-105"
+              className="aspect-[2/3] w-full bg-muted object-cover transition-transform group-hover:scale-105"
             />
           ) : (
             <div className="flex aspect-[2/3] w-full items-center justify-center bg-muted text-xs text-muted-foreground">

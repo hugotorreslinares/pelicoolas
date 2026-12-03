@@ -1,4 +1,7 @@
+import * as Sentry from "@sentry/astro";
 import { useEffect, useRef, useState } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SignInHero } from "@/components/auth/SignInHero";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ClockIcon, LayoutGridIcon, ListIcon, ShuffleIcon } from "lucide-react";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  LayoutGridIcon,
+  ListIcon,
+  ShuffleIcon,
+} from "lucide-react";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
+import { adjacentItem } from "@/lib/adjacentItem";
 import { FilmographyProgress } from "./FilmographyProgress";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { useAuth } from "@/lib/hooks/useAuth";
@@ -103,13 +113,22 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [openMovie, setOpenMovie] = useState<WatchlistMovie | null>(null);
 
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
   useEffect(() => {
     if (!user) {
       setMovies(null);
       return;
     }
-    return subscribeToWatchlist(user.uid, setMovies);
-  }, [user]);
+    setLoadError(false);
+    // A failed listener never calls back with data — without this the page
+    // stayed on its loading skeleton forever.
+    return subscribeToWatchlist(user.uid, setMovies, (error) => {
+      Sentry.captureException(error, { tags: { action: "watchlist-listen" } });
+      setLoadError(true);
+    });
+  }, [user, loadAttempt]);
 
   useEffect(() => {
     if (!user) {
@@ -207,14 +226,26 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
     );
   }
 
+  if (user && movies === null && loadError) {
+    return (
+      <div className="space-y-3 text-center">
+        <h1 className="sr-only">{t.watchlist.heading}</h1>
+        <p className="text-muted-foreground">{t.watchlist.couldntLoad}</p>
+        <Button onClick={() => setLoadAttempt((n) => n + 1)}>
+          {t.watchlist.retry}
+        </Button>
+      </div>
+    );
+  }
+
   if (user && movies === null) {
     return (
       <div className="space-y-4">
         <h1 className="sr-only">{t.watchlist.heading}</h1>
         <Skeleton className="h-24 w-full rounded-lg" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
           {Array.from({ length: 12 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[2/3] w-full rounded-lg" />
+            <Skeleton key={i} className="aspect-2/3 w-full rounded-lg" />
           ))}
         </div>
       </div>
@@ -222,28 +253,24 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
   }
 
   if (!user) {
-    return (
-      <div className="space-y-3 text-center">
-        <h1 className="text-xl font-semibold">{t.watchlist.heading}</h1>
-        <p className="text-muted-foreground">{t.watchlist.signInPrompt}</p>
-      </div>
-    );
+    return <SignInHero locale={locale} section="watchlist" />;
   }
 
   if (!movies || movies.length === 0) {
     return (
-      <div className="space-y-3 text-center">
-        <h1 className="text-xl font-semibold">{t.watchlist.emptyHeading}</h1>
-        <p className="text-muted-foreground">{t.watchlist.emptyBody}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button render={<a href="/search" />}>
-            {t.watchlist.searchActorsDirectors}
-          </Button>
-          <Button variant="outline" render={<a href="/filmographies" />}>
-            {t.watchlist.myFilmographies}
-          </Button>
-        </div>
-      </div>
+      <EmptyState
+        asPageHeading
+        icon={BookmarkIcon}
+        title={t.watchlist.emptyHeading}
+        body={t.watchlist.emptyBody}
+      >
+        <Button render={<a href="/search" />}>
+          {t.watchlist.searchActorsDirectors}
+        </Button>
+        <Button variant="outline" render={<a href="/filmographies" />}>
+          {t.watchlist.myFilmographies}
+        </Button>
+      </EmptyState>
     );
   }
 
@@ -275,6 +302,9 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
       ? byWatchedStatus
       : byWatchedStatus.filter((m) => m.genreIds?.includes(genreFilter));
   const sorted = sortMovies(filtered, order);
+  // Same order as what's rendered below — swiping the dialog's poster
+  // steps through this list, respecting the current filter/sort.
+  const navNext = adjacentItem(sorted, openMovie);
 
   const unwatchedMovies = movies.filter((m) => !seenIds.has(m.tmdbId));
 
@@ -445,7 +475,7 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
           {t.watchlist.noMoviesMatch}
         </p>
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
           {sorted.map((movie) => (
             <WatchlistGridCard
               key={movie.tmdbId}
@@ -492,6 +522,12 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
           mediaType={openMovie.mediaType}
           open={openMovie !== null}
           onOpenChange={(open) => !open && setOpenMovie(null)}
+          onNavigate={(direction) => {
+            const target = direction === 1 ? navNext.next : navNext.previous;
+            if (target) setOpenMovie(target);
+          }}
+          hasPrevious={navNext.previous !== null}
+          hasNext={navNext.next !== null}
         />
       )}
     </div>
@@ -520,7 +556,7 @@ function WatchlistGridCard({
 
   return (
     <div>
-      <div className="card-elevated group relative overflow-hidden rounded-lg border">
+      <div className="card-elevated group relative overflow-hidden rounded-sm border">
         <button
           type="button"
           onClick={onOpen}
@@ -537,7 +573,7 @@ function WatchlistGridCard({
               className="w-full object-cover"
             />
           ) : (
-            <div className="flex aspect-[2/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground">
+            <div className="flex aspect-2/3 w-full items-center justify-center bg-muted text-sm text-muted-foreground">
               {t.cards.noPoster}
             </div>
           )}

@@ -6,8 +6,11 @@ import {
   BookmarkIcon,
   NetworkIcon,
   WaypointsIcon,
+  CalendarClockIcon,
+  FlameIcon,
   UsersIcon,
   GhostIcon,
+  ListVideoIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -42,9 +45,12 @@ export function MobileNav({ locale }: MobileNavProps) {
     { href: "/watchlist", label: t.nav.watchlist, icon: BookmarkIcon },
     { href: "/connections", label: t.nav.connections, icon: NetworkIcon },
     { href: "/map", label: t.nav.movieMap, icon: WaypointsIcon },
+    { href: "/upcoming", label: t.nav.upcoming, icon: CalendarClockIcon },
+    { href: "/trending", label: t.nav.trending, icon: FlameIcon },
     { href: "/friends", label: t.nav.friends, icon: UsersIcon },
   ];
   const lists = [
+    { href: "/lists", label: t.nav.myLists, icon: ListVideoIcon },
     { href: "/halloween", label: t.nav.halloween, icon: GhostIcon },
   ] as const;
 
@@ -79,7 +85,7 @@ export function MobileNav({ locale }: MobileNavProps) {
               }
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t.common.close}</span>
             </DialogClose>
           </div>
           {links.map(({ href, label, icon: Icon }) => (
