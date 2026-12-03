@@ -24,10 +24,14 @@ interface PersonHeaderProps {
 }
 
 function formatDate(iso: string): string {
+  // timeZone: "UTC" — iso is a date-only string (parsed as UTC midnight);
+  // without pinning the zone, server and client render different calendar
+  // dates whenever they don't share a UTC offset, causing a hydration mismatch.
   return new Date(iso).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 

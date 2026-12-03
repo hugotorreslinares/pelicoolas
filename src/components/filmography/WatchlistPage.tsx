@@ -97,7 +97,10 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
     ALL_GENRES,
   );
   const [watchedFilter, setWatchedFilter] = useState<WatchedFilter>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>(readStoredViewMode);
+  // Starts at "grid" (matching SSR) and syncs from localStorage after
+  // mount — reading it during the initial render would hydrate to a value
+  // the server couldn't have known, causing a mismatch.
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [openMovie, setOpenMovie] = useState<WatchlistMovie | null>(null);
 
   useEffect(() => {
@@ -115,6 +118,10 @@ export function WatchlistPage({ locale }: WatchlistPageProps) {
     }
     return subscribeToSeenMovies(user.uid, setSeenIds);
   }, [user]);
+
+  useEffect(() => {
+    setViewMode(readStoredViewMode());
+  }, []);
 
   useEffect(() => {
     try {
