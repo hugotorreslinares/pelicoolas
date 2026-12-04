@@ -127,8 +127,8 @@
   --cinema-foreground: oklch(0.98 0.005 17);
   --sidebar: oklch(0.21 0.008 60);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.78 0.17 69);
+  --sidebar-primary-foreground: oklch(0.18 0.02 45);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
@@ -163,7 +163,7 @@
      had no depth cue. Lift + shadow on hover, no layout shift (transform
      doesn't affect flow). */
   .card-elevated {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg;
+    @apply transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md;
   }
 
   /* Posters rise and fade in one after another (first 12 staggered by 40ms).

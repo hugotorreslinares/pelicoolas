@@ -295,7 +295,10 @@ export function WatchedPage({ locale }: WatchedPageProps) {
   );
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
   const [sortMode, setSortMode] = useState<SortMode>("recent");
-  const [viewMode, setViewMode] = useState<ViewMode>(readStoredViewMode);
+  // Starts at "grid" (matching SSR) and syncs from localStorage after
+  // mount — reading it during the initial render would hydrate to a value
+  // the server couldn't have known, causing a mismatch.
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [openMovie, setOpenMovie] = useState<SeenMovie | null>(null);
   // Keyed by "year:2024" / "person:123" / "person:other" — a single Set
   // covers both group modes since the prefix keeps their keys disjoint, so
@@ -312,6 +315,10 @@ export function WatchedPage({ locale }: WatchedPageProps) {
       return next;
     });
   }
+
+  useEffect(() => {
+    setViewMode(readStoredViewMode());
+  }, []);
 
   useEffect(() => {
     try {

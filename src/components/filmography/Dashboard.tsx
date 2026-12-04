@@ -127,7 +127,10 @@ export function Dashboard({
     Record<number, number>
   >({});
   const [sortMode, setSortMode] = useState<SortMode>("recent");
-  const [viewMode, setViewMode] = useState<ViewMode>(readStoredViewMode);
+  // Starts at "grid" (matching SSR) and syncs from localStorage after
+  // mount — reading it during the initial render would hydrate to a value
+  // the server couldn't have known, causing a mismatch.
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [badges, setBadges] = useState<readonly BadgeRecord[]>([]);
   // Firestore's onSnapshot can re-emit the followed-people list with a new
   // array reference on metadata-only changes (not just real add/remove),
@@ -149,6 +152,10 @@ export function Dashboard({
     }
     return subscribeToFollowedPeople(user.uid, setPeople);
   }, [user]);
+
+  useEffect(() => {
+    setViewMode(readStoredViewMode());
+  }, []);
 
   useEffect(() => {
     try {

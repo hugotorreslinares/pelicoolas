@@ -72,8 +72,6 @@ export async function renderBadgeImage(badge: Badge): Promise<Blob> {
   ctx.fillText("PELICOOLAS", MARGIN, MARGIN + 20);
 
   ctx.textAlign = "center";
-  ctx.font = "88px system-ui, sans-serif";
-  ctx.fillText("🏆", SIZE / 2, SIZE / 2 - 120);
 
   ctx.fillStyle = FOREGROUND;
   ctx.font = "700 64px system-ui, sans-serif";

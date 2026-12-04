@@ -59,7 +59,7 @@ export function OnboardingCarousel({ locale }: OnboardingCarouselProps) {
             height={128}
             className="mx-auto size-24 sm:size-32"
           />
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-medium text-muted-foreground">
             {slide.kicker}
           </p>
           <DialogTitle className="font-heading text-xl leading-tight font-semibold text-balance">

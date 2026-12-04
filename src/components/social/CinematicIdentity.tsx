@@ -64,7 +64,7 @@ export function CinematicIdentity({
 
   return (
     <div className="card-elevated space-y-4 rounded-lg border p-4">
-      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <p className="text-xs font-medium text-muted-foreground">
         {t.identity.cinematicIdentity(name)}
       </p>
 
@@ -74,7 +74,7 @@ export function CinematicIdentity({
             <FilmIcon className="size-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-lg leading-tight font-bold">
+            <p className="text-lg leading-tight font-semibold">
               {lists.seen.length}
             </p>
             <p className="truncate text-xs text-muted-foreground">
@@ -87,7 +87,7 @@ export function CinematicIdentity({
             <BookmarkIcon className="size-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-lg leading-tight font-bold">
+            <p className="text-lg leading-tight font-semibold">
               {lists.watchlist.length}
             </p>
             <p className="truncate text-xs text-muted-foreground">
@@ -100,7 +100,7 @@ export function CinematicIdentity({
             <HeartIcon className="size-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-lg leading-tight font-bold">
+            <p className="text-lg leading-tight font-semibold">
               {recommendations.length}
             </p>
             <p className="truncate text-xs text-muted-foreground">

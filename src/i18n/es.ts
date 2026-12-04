@@ -65,7 +65,7 @@ export const es: Dictionary = {
       },
       {
         kicker: "Watchlist & logros",
-        title: "Guarda lo que quieres ver. Desbloquea insignias.",
+        title: "Guarda lo que quieres ver. Gana insignias.",
         description:
           "Tu watchlist personal, y una recompensa cada vez que completas la filmografía de alguien.",
       },
@@ -84,7 +84,7 @@ export const es: Dictionary = {
     gridView: "Vista de cuadrícula",
     listView: "Vista de lista",
     copyLinkToShare: "Copiar link para compartir",
-    copied: "¡Copiado!",
+    copied: "Copiado",
     search: "Buscar",
     noImage: "Sin imagen",
     nothingHereYet: "Todavía no hay nada aquí.",
@@ -218,7 +218,7 @@ export const es: Dictionary = {
     followRequestSent: "Solicitud de seguimiento enviada",
     unfollowed: (name) => `Dejaste de seguir a ${name}`,
     doesntExist: "Este usuario no existe o todavía no inició sesión.",
-    copied: "¡Copiado!",
+    copied: "Copiado",
     copyLinkToShare: "Copiar link para compartir",
     following: "Siguiendo",
     requested: "Solicitado",
@@ -245,7 +245,7 @@ export const es: Dictionary = {
     headingOther: (name) => `Perfil cinéfilo de ${name}`,
     thisUser: "Este usuario",
     notEnough: (min) =>
-      `Marca al menos ${min} películas como vistas para desbloquear tus insights.`,
+      `Marca al menos ${min} películas como vistas para ver tus insights.`,
     averageRating: "Nota media",
     averageRatingHint: "Puntuación TMDB de lo que ves",
     bestYear: "Mejor año en el cine",
@@ -276,7 +276,7 @@ export const es: Dictionary = {
     share: "Compartir mi perfil",
     shareText: (name, count) =>
       `${name} ha visto ${count} películas en Pelicoolas. ¿Cuál es tu perfil cinéfilo?`,
-    shared: "¡Compartido!",
+    shared: "Compartido",
     copied: "Enlace copiado",
     shareFailed: "No se pudo compartir. Intenta de nuevo.",
   },
@@ -379,7 +379,7 @@ export const es: Dictionary = {
     sending: "Enviando…",
     sendInvite: "Enviar invitación",
     sentInvites: "Invitaciones enviadas",
-    joined: "Se unió ✓",
+    joined: "Se unió",
     sent: "Enviada",
   },
   followedPerson: {
@@ -449,7 +449,7 @@ export const es: Dictionary = {
       "Cualquiera con este link puede ver este tablón, sin necesidad de cuenta.",
     visitorSubtitle:
       "Películas que vale la pena ver, elegidas por un usuario de Pelicoolas.",
-    copied: "¡Copiado!",
+    copied: "Copiado",
     copyLinkToShare: "Copiar link para compartir",
     linkCopied: "Link copiado",
     removed: (title) => `Quitaste "${title}"`,
@@ -656,7 +656,7 @@ export const es: Dictionary = {
   followPerson: {
     now: (name) => `Ahora sigues a ${name}`,
     unfollowed: (name) => `Dejaste de seguir a ${name}`,
-    following: "✓ Siguiendo",
+    following: "Siguiendo",
     follow: "+ Seguir",
   },
   recommendPerson: {
@@ -720,7 +720,7 @@ export const es: Dictionary = {
     edit: "Editar lista",
     cancel: "Cancelar",
     progress: (watched, total) => `${watched}/${total} vistas`,
-    complete: "¡Reto completado! Ganaste la insignia Maratón de Halloween.",
+    complete: "Reto completado. Ganaste la insignia Maratón de Halloween.",
     tooMany: (total) => `Elige máximo ${total}.`,
     select: (title) => `Seleccionar ${title}`,
     deselect: (title) => `Quitar ${title} de la lista`,

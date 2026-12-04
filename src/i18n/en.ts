@@ -89,7 +89,7 @@ export const en = {
       },
       {
         kicker: "Watchlist & badges",
-        title: "Save what you want to see. Unlock badges.",
+        title: "Save what you want to see. Earn badges.",
         description:
           "Your personal watchlist, and a reward every time you complete someone's filmography.",
       },
@@ -108,7 +108,7 @@ export const en = {
     gridView: "Grid view",
     listView: "List view",
     copyLinkToShare: "Copy link to share",
-    copied: "Copied!",
+    copied: "Copied",
     search: "Search",
     noImage: "No image",
     nothingHereYet: "Nothing here yet.",
@@ -237,7 +237,7 @@ export const en = {
     followRequestSent: "Follow request sent",
     unfollowed: (name: string) => `Unfollowed ${name}`,
     doesntExist: "This user doesn't exist or hasn't signed in yet.",
-    copied: "Copied!",
+    copied: "Copied",
     copyLinkToShare: "Copy link to share",
     following: "Following",
     requested: "Requested",
@@ -263,7 +263,7 @@ export const en = {
     headingOther: (name: string) => `${name}'s movie profile`,
     thisUser: "This user",
     notEnough: (min: number) =>
-      `Mark at least ${min} movies as watched to unlock your insights.`,
+      `Mark at least ${min} movies as watched to see your insights.`,
     averageRating: "Average rating",
     averageRatingHint: "TMDB score of what you watch",
     bestYear: "Best year in film",
@@ -294,7 +294,7 @@ export const en = {
     share: "Share my profile",
     shareText: (name: string, count: number) =>
       `${name} has watched ${count} movies on Pelicoolas. What's your movie profile?`,
-    shared: "Shared!",
+    shared: "Shared",
     copied: "Link copied",
     shareFailed: "Couldn't share. Please try again.",
   },
@@ -400,7 +400,7 @@ export const en = {
     sending: "Sending…",
     sendInvite: "Send invite",
     sentInvites: "Sent invites",
-    joined: "Joined ✓",
+    joined: "Joined",
     sent: "Sent",
   },
   followedPerson: {
@@ -471,7 +471,7 @@ export const en = {
     ownerSubtitle:
       "Anyone with this link can see this board, no account needed.",
     visitorSubtitle: "Movies worth watching, picked by a Pelicoolas user.",
-    copied: "Copied!",
+    copied: "Copied",
     copyLinkToShare: "Copy link to share",
     linkCopied: "Link copied",
     removed: (title: string) => `Removed ${title}`,
@@ -679,7 +679,7 @@ export const en = {
   followPerson: {
     now: (name: string) => `Now following ${name}`,
     unfollowed: (name: string) => `Unfollowed ${name}`,
-    following: "✓ Following",
+    following: "Following",
     follow: "+ Follow",
   },
   recommendPerson: {
@@ -742,7 +742,7 @@ export const en = {
     edit: "Edit list",
     cancel: "Cancel",
     progress: (watched: number, total: number) => `${watched}/${total} watched`,
-    complete: "Challenge complete — you earned the Halloween Marathon badge!",
+    complete: "Challenge complete — you earned the Halloween Marathon badge.",
     tooMany: (total: number) => `Pick at most ${total}.`,
     select: (title: string) => `Select ${title}`,
     deselect: (title: string) => `Remove ${title} from the list`,
