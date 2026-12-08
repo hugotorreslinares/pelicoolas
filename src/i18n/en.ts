@@ -265,6 +265,11 @@ export const en = {
     director: "Director",
     actor: "Actor",
     inSeeds: (n: number) => `In ${n} of your favorites`,
+    ignore: "Not interested",
+    ignoreFor: (title: string) => `Not interested in ${title}`,
+    ignored: (title: string) => `${title} hidden from suggestions`,
+    undo: "Undo",
+    ignoreFailed: "Couldn't hide that movie. Try again.",
     seeAll: "See all suggestions",
     heading: "Suggestions",
     metaDescription:

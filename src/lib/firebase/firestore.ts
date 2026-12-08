@@ -18,6 +18,7 @@ import {
 import { db } from "./client";
 import type {
   FollowedPerson,
+  IgnoredMovie,
   RecommendedMovie,
   RecommendedPerson,
   SeenMovie,
@@ -384,6 +385,42 @@ export function subscribeToWatchlist(
     collection(requireDb(), "users", userId, "watchlist"),
     (snapshot) => {
       callback(snapshot.docs.map((d) => d.data() as WatchlistMovie));
+    },
+    onError,
+  );
+}
+
+export async function ignoreMovie(
+  userId: string,
+  movie: Omit<IgnoredMovie, "ignoredAt">,
+): Promise<void> {
+  await setDoc(
+    doc(requireDb(), "users", userId, "ignored", String(movie.tmdbId)),
+    {
+      ...movie,
+      ignoredAt: serverTimestamp(),
+    },
+  );
+}
+
+export async function unignoreMovie(
+  userId: string,
+  movieId: number,
+): Promise<void> {
+  await deleteDoc(
+    doc(requireDb(), "users", userId, "ignored", String(movieId)),
+  );
+}
+
+export function subscribeToIgnored(
+  userId: string,
+  callback: (movies: readonly IgnoredMovie[]) => void,
+  onError?: (error: Error) => void,
+): () => void {
+  return onSnapshot(
+    collection(requireDb(), "users", userId, "ignored"),
+    (snapshot) => {
+      callback(snapshot.docs.map((d) => d.data() as IgnoredMovie));
     },
     onError,
   );

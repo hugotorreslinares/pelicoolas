@@ -247,6 +247,11 @@ export const es: Dictionary = {
     director: "Director",
     actor: "Actor",
     inSeeds: (n) => `En ${n} de tus favoritas`,
+    ignore: "No me interesa",
+    ignoreFor: (title) => `No me interesa ${title}`,
+    ignored: (title) => `${title} oculta de tus sugerencias`,
+    undo: "Deshacer",
+    ignoreFailed: "No pudimos ocultar esa película. Inténtalo de nuevo.",
     seeAll: "Ver todas las sugerencias",
     heading: "Sugerencias",
     metaDescription:

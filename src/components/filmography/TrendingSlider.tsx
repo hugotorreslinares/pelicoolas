@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { XIcon } from "lucide-react";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { useMovieActionState } from "@/lib/hooks/useMovieActionState";
@@ -59,6 +60,8 @@ interface TrendingCardProps {
   readonly onOpen: () => void;
   /** Width override — grids size the card by their column, sliders by a fixed width. */
   readonly className?: string;
+  /** When set, shows a "not interested" button on the poster. */
+  readonly onIgnore?: () => void;
 }
 
 export function TrendingCard({
@@ -67,6 +70,7 @@ export function TrendingCard({
   eager,
   onOpen,
   className = "w-28 shrink-0 sm:w-32",
+  onIgnore,
 }: TrendingCardProps) {
   const t = getDictionary(locale);
   // A signed-out click just opens the dialog, which has its own sign-in
@@ -111,6 +115,17 @@ export function TrendingCard({
           disabled={!ready}
           size="sm"
         />
+        {onIgnore && (
+          <button
+            type="button"
+            onClick={onIgnore}
+            title={t.suggestions.ignore}
+            aria-label={t.suggestions.ignoreFor(item.title)}
+            className="focus-ring absolute top-2 left-2 flex size-8 items-center justify-center rounded-full border bg-secondary text-secondary-foreground shadow hover:bg-accent"
+          >
+            <XIcon className="size-4" />
+          </button>
+        )}
       </div>
       <p className="mt-1 truncate text-sm font-medium">{item.title}</p>
       {typeof item.voteAverage === "number" && (

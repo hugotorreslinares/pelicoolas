@@ -1,5 +1,6 @@
 import type {
   FollowedPerson,
+  IgnoredMovie,
   SeenMovie,
   WatchlistMovie,
 } from "@/types/filmography";
@@ -35,18 +36,20 @@ export function pickSeeds(
 
 /**
  * Movies that several seeds point to rank first; TMDB's own order inside
- * each seed's list breaks ties. Anything already watched or on the
- * watchlist is dropped.
+ * each seed's list breaks ties. Anything already watched, on the
+ * watchlist or marked "not interested" is dropped.
  */
 export function rankMovies(
   candidatesBySeed: ReadonlyMap<number, readonly TrendingMovie[]>,
   seen: readonly SeenMovie[],
   watchlist: readonly WatchlistMovie[],
   limit = 12,
+  ignored: readonly Pick<IgnoredMovie, "tmdbId">[] = [],
 ): readonly TrendingMovie[] {
   const excluded = new Set([
     ...seen.map((m) => m.tmdbId),
     ...watchlist.map((m) => m.tmdbId),
+    ...ignored.map((m) => m.tmdbId),
   ]);
   const byId = new Map<
     number,

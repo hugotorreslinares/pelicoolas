@@ -295,6 +295,27 @@ describe("firestore.rules — followedPeople + nested watchedMovies", () => {
   });
 });
 
+describe("firestore.rules — ignored", () => {
+  it("is private to the owner, even from approved followers", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "users/alice/followers/bob"), {});
+      await setDoc(doc(ctx.firestore(), "users/alice/ignored/7"), {
+        tmdbId: 7,
+      });
+    });
+    const aliceDb = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDoc(doc(aliceDb, "users/alice/ignored/7")));
+    await assertSucceeds(
+      setDoc(doc(aliceDb, "users/alice/ignored/8"), { tmdbId: 8 }),
+    );
+    const bobDb = testEnv.authenticatedContext("bob").firestore();
+    await assertFails(getDoc(doc(bobDb, "users/alice/ignored/7")));
+    await assertFails(
+      setDoc(doc(bobDb, "users/alice/ignored/9"), { tmdbId: 9 }),
+    );
+  });
+});
+
 describe("firestore.rules — watchlist", () => {
   it("lets a user add and read their own watchlist entries", async () => {
     const db = testEnv.authenticatedContext("alice").firestore();

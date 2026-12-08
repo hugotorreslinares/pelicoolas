@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TrendingSlider } from "./TrendingSlider";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
 import { fetchMovieDetails, fetchSimilarMovies } from "@/lib/movieData";
 import {
@@ -42,6 +43,7 @@ function SuggestionsFor({
 }) {
   const t = getDictionary(locale).suggestions;
   const lists = useProfileLists(userId);
+  const ignored = useIgnored(userId);
   const [data, setData] = useState<SeedData | null>(null);
 
   const seeds = lists ? pickSeeds(lists.seen) : [];
@@ -80,10 +82,10 @@ function SuggestionsFor({
 
   const movies = useMemo(
     () =>
-      lists && data
-        ? rankMovies(data.similar, lists.seen, lists.watchlist)
+      lists && data && ignored
+        ? rankMovies(data.similar, lists.seen, lists.watchlist, 12, ignored)
         : [],
-    [lists, data],
+    [lists, data, ignored],
   );
   const people = useMemo(
     () => (lists && data ? rankPeople(data.details, lists.followedPeople) : []),

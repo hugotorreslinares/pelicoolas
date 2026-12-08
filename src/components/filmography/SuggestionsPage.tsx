@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { CompassIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,7 +8,9 @@ import { SignInHero } from "@/components/auth/SignInHero";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
 import { TrendingCard } from "./TrendingSlider";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
+import { ignoreMovie, unignoreMovie } from "@/lib/firebase/firestore";
 import { fetchMovieCandidates } from "@/lib/movieData";
 import {
   MIN_SEEDS_FOR_SUGGESTIONS,
@@ -49,6 +52,7 @@ function SuggestionsGrid({
 }) {
   const t = getDictionary(locale).suggestions;
   const lists = useProfileLists(userId);
+  const ignored = useIgnored(userId);
   const [candidates, setCandidates] = useState<ReadonlyMap<
     number,
     readonly TrendingMovie[]
@@ -91,11 +95,36 @@ function SuggestionsGrid({
   // disappears from the grid the moment the user marks or saves it.
   const movies = useMemo(
     () =>
-      lists && candidates
-        ? rankMovies(candidates, lists.seen, lists.watchlist, PAGE_MOVIE_LIMIT)
+      lists && candidates && ignored
+        ? rankMovies(
+            candidates,
+            lists.seen,
+            lists.watchlist,
+            PAGE_MOVIE_LIMIT,
+            ignored,
+          )
         : [],
-    [lists, candidates],
+    [lists, candidates, ignored],
   );
+
+  async function handleIgnore(movie: TrendingMovie) {
+    try {
+      await ignoreMovie(userId, {
+        tmdbId: movie.tmdbMovieId,
+        title: movie.title,
+        genreIds: movie.genreIds,
+      });
+      toast(t.ignored(movie.title), {
+        action: {
+          label: t.undo,
+          onClick: () => void unignoreMovie(userId, movie.tmdbMovieId),
+        },
+      });
+    } catch (error) {
+      console.error("ignoreMovie failed", error);
+      toast.error(t.ignoreFailed);
+    }
+  }
 
   if (lists && seeds.length < MIN_SEEDS_FOR_SUGGESTIONS) {
     return (
@@ -121,7 +150,7 @@ function SuggestionsGrid({
     );
   }
 
-  if (!lists || !candidates) {
+  if (!lists || !candidates || !ignored) {
     return (
       <div className="space-y-4">
         <h1 className="sr-only">{t.heading}</h1>
@@ -153,6 +182,7 @@ function SuggestionsGrid({
             item={movie}
             eager={index < 6}
             className="w-full"
+            onIgnore={() => void handleIgnore(movie)}
             onOpen={() => setOpenId(movie.tmdbMovieId)}
           />
         ))}

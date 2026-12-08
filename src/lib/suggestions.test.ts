@@ -53,6 +53,14 @@ describe("rankMovies", () => {
   });
 });
 
+describe("rankMovies ignored", () => {
+  it("drops movies marked not interested", () => {
+    const bySeed = new Map([[1, [candidate(10), candidate(11)]]]);
+    const result = rankMovies(bySeed, [], [], 12, [{ tmdbId: 10 }]);
+    expect(result.map((m) => m.tmdbMovieId)).toEqual([11]);
+  });
+});
+
 describe("rankMovies at page scale", () => {
   it("fills 60 slots from 15 seeds without any seen or watchlist title", () => {
     // 15 seeds × 30 distinct candidates each; ids 1000-1099 are excluded.

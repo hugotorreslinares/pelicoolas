@@ -49,6 +49,18 @@ export interface WatchlistMovie {
   readonly mediaType?: "movie" | "tv";
 }
 
+/**
+ * `users/{userId}/ignored/{movieId}` — "not interested": hidden from
+ * suggestions without being watched or saved. Genres are kept so the list
+ * can later steer suggestions away from what the user keeps rejecting.
+ */
+export interface IgnoredMovie {
+  readonly tmdbId: number;
+  readonly title: string;
+  readonly genreIds: readonly number[];
+  readonly ignoredAt: string;
+}
+
 export type FilmographyFilter = "all" | "watched" | "unwatched";
 
 /** An entry on a user's public recommendations board (`/board/{userId}`). */
