@@ -9,6 +9,9 @@ import type { MovieDetails, TrendingMovie } from "@/types/movie";
 export const MIN_SEEDS_FOR_SUGGESTIONS = 3;
 
 const DEFAULT_SEED_LIMIT = 5;
+/** The suggestions page draws on more favourites to reach a full grid. */
+export const PAGE_SEED_LIMIT = 15;
+export const PAGE_MOVIE_LIMIT = 60;
 const CAST_SEED_DEPTH = 5; // top-billed only — extras would dominate the count
 
 /**

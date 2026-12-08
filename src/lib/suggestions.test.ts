@@ -53,6 +53,28 @@ describe("rankMovies", () => {
   });
 });
 
+describe("rankMovies at page scale", () => {
+  it("fills 60 slots from 15 seeds without any seen or watchlist title", () => {
+    // 15 seeds × 30 distinct candidates each; ids 1000-1099 are excluded.
+    const bySeed = new Map(
+      Array.from({ length: 15 }, (_, s) => [
+        s,
+        Array.from({ length: 30 }, (_, i) => candidate(1000 + s * 20 + i)),
+      ]),
+    );
+    const seen = Array.from({ length: 50 }, (_, i) => seenMovie(1000 + i));
+    const watchlist = Array.from({ length: 50 }, (_, i) => ({
+      tmdbId: 1050 + i,
+    })) as unknown as readonly WatchlistMovie[];
+
+    const result = rankMovies(bySeed, seen, watchlist, 60);
+
+    expect(result).toHaveLength(60);
+    expect(result.every((m) => m.tmdbMovieId >= 1100)).toBe(true);
+    expect(new Set(result.map((m) => m.tmdbMovieId)).size).toBe(60);
+  });
+});
+
 describe("rankPeople", () => {
   const details = (
     id: number,

@@ -81,6 +81,24 @@ export async function fetchTVDetails(tvId: number): Promise<TVDetails | null> {
   return data.show;
 }
 
+/** Recommendations + similar for one movie, uncapped — see /api/movie/[id]/candidates. */
+export async function fetchMovieCandidates(
+  movieId: number,
+): Promise<readonly TrendingMovie[]> {
+  const cacheKey = `candidates:${movieId}`;
+  const cached = readCache<readonly TrendingMovie[]>(
+    cacheKey,
+    MOVIE_CACHE_MAX_AGE_MS,
+  );
+  if (cached) return cached;
+
+  const res = await fetch(`/api/movie/${movieId}/candidates`);
+  if (!res.ok) throw new Error(`candidates ${movieId}: ${res.status}`);
+  const data = (await res.json()) as { results: readonly TrendingMovie[] };
+  writeCache(cacheKey, data.results);
+  return data.results;
+}
+
 export async function fetchSimilarMovies(
   movieId: number,
 ): Promise<readonly TrendingMovie[]> {

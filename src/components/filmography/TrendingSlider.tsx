@@ -57,9 +57,17 @@ interface TrendingCardProps {
   readonly item: TrendingMovie;
   readonly eager: boolean;
   readonly onOpen: () => void;
+  /** Width override — grids size the card by their column, sliders by a fixed width. */
+  readonly className?: string;
 }
 
-function TrendingCard({ locale, item, eager, onOpen }: TrendingCardProps) {
+export function TrendingCard({
+  locale,
+  item,
+  eager,
+  onOpen,
+  className = "w-28 shrink-0 sm:w-32",
+}: TrendingCardProps) {
   const t = getDictionary(locale);
   // A signed-out click just opens the dialog, which has its own sign-in
   // prompt — no room for an inline hint in a dense slider.
@@ -67,7 +75,7 @@ function TrendingCard({ locale, item, eager, onOpen }: TrendingCardProps) {
     useMovieActionState(item, onOpen);
 
   return (
-    <div className="group w-28 shrink-0 text-left sm:w-32">
+    <div className={`group text-left ${className}`}>
       <div className="card-elevated relative overflow-hidden rounded-lg border">
         <button
           type="button"

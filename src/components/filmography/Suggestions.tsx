@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TrendingSlider } from "./TrendingSlider";
 import { useAuth } from "@/lib/hooks/useAuth";
@@ -97,6 +98,9 @@ function SuggestionsFor({
         mediaType="movie"
         heading={t.moviesHeading}
       />
+      <Button variant="outline" size="sm" render={<a href="/suggestions" />}>
+        {t.seeAll}
+      </Button>
       {people.length > 0 && (
         <div className="space-y-2 text-left">
           <p className="text-sm font-medium text-muted-foreground">

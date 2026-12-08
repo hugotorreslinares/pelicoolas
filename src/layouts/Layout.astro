@@ -14,6 +14,7 @@ import { LocaleToggle } from "@/components/locale/LocaleToggle";
 import {
   FilmIcon,
   BookmarkIcon,
+  CompassIcon,
   NetworkIcon,
   EyeIcon,
   UsersIcon,
@@ -67,6 +68,7 @@ const isSearchActive = pathname === "/search";
 const isFilmographiesActive = pathname === "/" || pathname === "/filmographies";
 const isWatchedActive = pathname === "/watched";
 const isWatchlistActive = pathname === "/watchlist";
+const isSuggestionsActive = pathname === "/suggestions";
 const isConnectionsActive = pathname === "/connections";
 const isMapActive = pathname === "/map";
 const isUpcomingActive = pathname === "/upcoming";
@@ -266,6 +268,14 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             >
               <BookmarkIcon className="size-4" />
               {t.nav.watchlist}
+            </a>
+            <a
+              href="/suggestions"
+              class={sidebarLinkClass(isSuggestionsActive)}
+              aria-current={isSuggestionsActive ? "page" : undefined}
+            >
+              <CompassIcon className="size-4" />
+              {t.nav.suggestions}
             </a>
             <a
               href="/connections"

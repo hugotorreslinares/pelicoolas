@@ -1,0 +1,19 @@
+---
+export const prerender = false;
+
+import Layout from "@/layouts/Layout.astro";
+import { SuggestionsPage } from "@/components/filmography/SuggestionsPage";
+
+import { getDictionary } from "@/i18n";
+
+const locale = Astro.locals.locale;
+const t = getDictionary(locale);
+---
+
+<Layout
+  title={`${t.suggestions.heading} — Pelicoolas`}
+  description={t.suggestions.metaDescription}
+  noindex
+>
+  <SuggestionsPage client:load locale={locale} />
+</Layout>

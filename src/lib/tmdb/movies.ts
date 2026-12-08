@@ -321,6 +321,28 @@ export async function getSimilarMovies(
   return data.results.slice(0, SIMILAR_LIMIT).map(toTrendingMovie);
 }
 
+/**
+ * Everything TMDB offers as "next to watch" for one movie: its
+ * recommendations first (stronger signal), then its similar titles, with no
+ * 12-item cap — the suggestions page needs depth, not a slider's worth.
+ */
+export async function getMovieCandidates(
+  movieId: number,
+): Promise<readonly TrendingMovie[]> {
+  const [recommended, similar] = await Promise.all([
+    tmdbFetch(
+      `/movie/${movieId}/recommendations`,
+      tmdbTrendingMoviesResponseSchema,
+    ),
+    tmdbFetch(`/movie/${movieId}/similar`, tmdbTrendingMoviesResponseSchema),
+  ]);
+  const byId = new Map<number, TrendingMovie>();
+  for (const m of [...recommended.results, ...similar.results]) {
+    if (!byId.has(m.id)) byId.set(m.id, toTrendingMovie(m));
+  }
+  return [...byId.values()];
+}
+
 export interface MovieListPage {
   readonly movies: readonly TrendingMovie[];
   readonly totalPages: number;

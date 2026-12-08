@@ -9,6 +9,7 @@ export const es: Dictionary = {
     filmographiesShort: "Filmografías",
     watched: "Vistas",
     watchlist: "Watchlist",
+    suggestions: "Sugerencias",
     connections: "Conexiones",
     friends: "Amigos",
     movieMap: "Movie Map",
@@ -246,6 +247,16 @@ export const es: Dictionary = {
     director: "Director",
     actor: "Actor",
     inSeeds: (n) => `En ${n} de tus favoritas`,
+    seeAll: "Ver todas las sugerencias",
+    heading: "Sugerencias",
+    metaDescription:
+      "Películas elegidas a partir de tus favoritas, sin nada de lo que ya viste o guardaste.",
+    count: (n) => `${n} películas según tus favoritas`,
+    notEnoughHeading: "Aún no hay suficiente para sugerir",
+    notEnoughBody: (min) =>
+      `Marca al menos ${min} películas como vistas y califica tus favoritas para recibir sugerencias.`,
+    couldntLoad:
+      "No pudimos cargar tus sugerencias. Revisa tu conexión e inténtalo de nuevo.",
   },
   insights: {
     heading: "Tu perfil cinéfilo",
@@ -892,6 +903,10 @@ export const es: Dictionary = {
       watchlist: {
         title: "Tu watchlist",
         body: "Guarda las películas y series que quieres ver después, mira cuánto duran y no pierdas ninguna recomendación.",
+      },
+      suggestions: {
+        title: "Películas elegidas para ti",
+        body: "Sugerencias a partir de las películas que mejor calificas, sin nada de lo que ya viste o guardaste.",
       },
       watched: {
         title: "Todo lo que has visto",

@@ -32,6 +32,7 @@ export const en = {
     filmographiesShort: "Filmographies",
     watched: "Watched",
     watchlist: "Watchlist",
+    suggestions: "Suggestions",
     connections: "Connections",
     friends: "Friends",
     movieMap: "Movie Map",
@@ -264,6 +265,16 @@ export const en = {
     director: "Director",
     actor: "Actor",
     inSeeds: (n: number) => `In ${n} of your favorites`,
+    seeAll: "See all suggestions",
+    heading: "Suggestions",
+    metaDescription:
+      "Movies picked from your favorites, leaving out everything you've already watched or saved.",
+    count: (n: number) => `${n} movies based on your favorites`,
+    notEnoughHeading: "Not enough to suggest yet",
+    notEnoughBody: (min: number) =>
+      `Mark at least ${min} movies as watched and rate your favorites to get suggestions.`,
+    couldntLoad:
+      "We couldn't load your suggestions. Check your connection and try again.",
   },
   insights: {
     heading: "Your movie profile",
@@ -914,6 +925,10 @@ export const en = {
       watchlist: {
         title: "Your watchlist",
         body: "Save the movies and shows you want to watch next, see how long they are, and never lose track of a recommendation.",
+      },
+      suggestions: {
+        title: "Movies picked for you",
+        body: "Suggestions drawn from the movies you rate highest, with everything you've already watched or saved left out.",
       },
       watched: {
         title: "Everything you've watched",
