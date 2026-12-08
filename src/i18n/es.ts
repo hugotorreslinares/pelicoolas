@@ -240,6 +240,13 @@ export const es: Dictionary = {
       "No se pudo dejar de seguir a este usuario. Intenta de nuevo.",
     retry: "Reintentar",
   },
+  suggestions: {
+    moviesHeading: "Películas que podrían gustarte",
+    peopleHeading: "Actores y directores para seguir",
+    director: "Director",
+    actor: "Actor",
+    inSeeds: (n) => `En ${n} de tus favoritas`,
+  },
   insights: {
     heading: "Tu perfil cinéfilo",
     headingOther: (name) => `Perfil cinéfilo de ${name}`,

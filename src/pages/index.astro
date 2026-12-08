@@ -3,6 +3,7 @@ export const prerender = false;
 
 import Layout from "@/layouts/Layout.astro";
 import { Dashboard } from "@/components/filmography/Dashboard";
+import { Suggestions } from "@/components/filmography/Suggestions";
 import { RecentUsersSlider } from "@/components/social/RecentUsersSlider";
 import { getTrendingMovies } from "@/lib/tmdb/movies";
 import { getTrendingTV } from "@/lib/tmdb/tv";
@@ -47,6 +48,7 @@ if (tvResult.status === "fulfilled") {
       limit={15}
       signedInHint={signedInHint}
     />
+    <Suggestions locale={locale} client:idle />
     <RecentUsersSlider locale={locale} client:idle />
   </div>
 </Layout>

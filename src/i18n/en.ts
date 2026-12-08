@@ -258,6 +258,13 @@ export const en = {
     couldntUnfollow: "Couldn't unfollow this user. Please try again.",
     retry: "Retry",
   },
+  suggestions: {
+    moviesHeading: "Movies you might like",
+    peopleHeading: "Actors and directors to follow",
+    director: "Director",
+    actor: "Actor",
+    inSeeds: (n: number) => `In ${n} of your favorites`,
+  },
   insights: {
     heading: "Your movie profile",
     headingOther: (name: string) => `${name}'s movie profile`,

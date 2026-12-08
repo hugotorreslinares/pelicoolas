@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { pickSeeds, rankMovies, rankPeople } from "./suggestions";
+import type { SeenMovie, WatchlistMovie } from "@/types/filmography";
+import type { MovieDetails, TrendingMovie } from "@/types/movie";
+
+const seenMovie = (
+  tmdbId: number,
+  extra: Partial<SeenMovie> = {},
+): SeenMovie => ({
+  tmdbId,
+  title: `m${tmdbId}`,
+  posterPath: null,
+  releaseYear: 2000,
+  voteAverage: 7,
+  watchedAt: "2026-01-01",
+  ...extra,
+});
+
+const candidate = (tmdbMovieId: number): TrendingMovie => ({
+  tmdbMovieId,
+  title: `c${tmdbMovieId}`,
+  posterPath: null,
+  releaseYear: 2020,
+  voteAverage: 7,
+  genreIds: [],
+});
+
+describe("pickSeeds", () => {
+  it("prefers the user's rating, then TMDB score, and skips TV", () => {
+    const seeds = pickSeeds(
+      [
+        seenMovie(1, { voteAverage: 9 }),
+        seenMovie(2, { rating: 5, voteAverage: 5 }),
+        seenMovie(3, { mediaType: "tv", rating: 5 }),
+        seenMovie(4, { voteAverage: 8 }),
+      ],
+      3,
+    );
+    expect(seeds.map((m) => m.tmdbId)).toEqual([2, 1, 4]);
+  });
+});
+
+describe("rankMovies", () => {
+  it("ranks by how many seeds recommend it and drops seen/watchlist", () => {
+    const bySeed = new Map([
+      [1, [candidate(10), candidate(11), candidate(12)]],
+      [2, [candidate(13), candidate(11)]],
+    ]);
+    const watchlist = [{ tmdbId: 12 }] as unknown as readonly WatchlistMovie[];
+    const result = rankMovies(bySeed, [seenMovie(10)], watchlist);
+    // 11 is hit twice; 13 (rank 0 in seed 2) beats nothing else remaining.
+    expect(result.map((m) => m.tmdbMovieId)).toEqual([11, 13]);
+  });
+});
+
+describe("rankPeople", () => {
+  const details = (
+    id: number,
+    directorId: number,
+    castIds: readonly number[],
+  ): MovieDetails =>
+    ({
+      id,
+      crew: [{ personId: directorId, name: `d${directorId}`, job: "Director" }],
+      cast: castIds.map((personId) => ({
+        personId,
+        name: `a${personId}`,
+        character: null,
+        profilePath: null,
+      })),
+    }) as unknown as MovieDetails;
+
+  it("counts shared people across seeds and skips followed ones", () => {
+    const result = rankPeople(
+      [details(1, 100, [1, 2]), details(2, 100, [2, 3])],
+      [{ tmdbId: 3 }] as never,
+    );
+    expect(result.map((p) => [p.personId, p.seedCount, p.role])).toEqual([
+      [100, 2, "director"],
+      [2, 2, "actor"],
+      [1, 1, "actor"],
+    ]);
+  });
+});
