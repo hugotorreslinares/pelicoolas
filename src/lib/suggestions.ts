@@ -34,6 +34,27 @@ export function pickSeeds(
     .slice(0, limit);
 }
 
+type KnownMovieIds = readonly Pick<IgnoredMovie, "tmdbId">[];
+
+function knownIds(
+  seen: KnownMovieIds,
+  watchlist: KnownMovieIds,
+  ignored: KnownMovieIds,
+): ReadonlySet<number> {
+  return new Set([...seen, ...watchlist, ...ignored].map((m) => m.tmdbId));
+}
+
+/** Drops anything watched, saved or marked "not interested". */
+export function withoutKnown(
+  movies: readonly TrendingMovie[],
+  seen: readonly SeenMovie[],
+  watchlist: readonly WatchlistMovie[],
+  ignored: KnownMovieIds,
+): readonly TrendingMovie[] {
+  const excluded = knownIds(seen, watchlist, ignored);
+  return movies.filter((m) => !excluded.has(m.tmdbMovieId));
+}
+
 /**
  * Movies that several seeds point to rank first; TMDB's own order inside
  * each seed's list breaks ties. Anything already watched, on the
@@ -46,11 +67,7 @@ export function rankMovies(
   limit = 12,
   ignored: readonly Pick<IgnoredMovie, "tmdbId">[] = [],
 ): readonly TrendingMovie[] {
-  const excluded = new Set([
-    ...seen.map((m) => m.tmdbId),
-    ...watchlist.map((m) => m.tmdbId),
-    ...ignored.map((m) => m.tmdbId),
-  ]);
+  const excluded = knownIds(seen, watchlist, ignored);
   const byId = new Map<
     number,
     { movie: TrendingMovie; hits: number; bestRank: number }

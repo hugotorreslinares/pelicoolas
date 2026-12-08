@@ -262,6 +262,14 @@ export const es: Dictionary = {
       `Marca al menos ${min} películas como vistas y califica tus favoritas para recibir sugerencias.`,
     couldntLoad:
       "No pudimos cargar tus sugerencias. Revisa tu conexión e inténtalo de nuevo.",
+    forYou: "Para ti",
+    allSubcategories: "Todas",
+    subcategoriesLabel: (genre) => `Subcategorías de ${genre}`,
+    categoriesLabel: "Categorías",
+    categoryCount: (n) => `${n} películas que no has visto ni guardado`,
+    loadMore: "Cargar más",
+    categoryEmpty:
+      "Nada nuevo aquí: ya viste, guardaste o ocultaste todo lo que encontramos.",
   },
   insights: {
     heading: "Tu perfil cinéfilo",

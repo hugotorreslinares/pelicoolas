@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickSeeds, rankMovies, rankPeople } from "./suggestions";
+import { pickSeeds, rankMovies, rankPeople, withoutKnown } from "./suggestions";
 import type { SeenMovie, WatchlistMovie } from "@/types/filmography";
 import type { MovieDetails, TrendingMovie } from "@/types/movie";
 
@@ -57,6 +57,17 @@ describe("rankMovies ignored", () => {
   it("drops movies marked not interested", () => {
     const bySeed = new Map([[1, [candidate(10), candidate(11)]]]);
     const result = rankMovies(bySeed, [], [], 12, [{ tmdbId: 10 }]);
+    expect(result.map((m) => m.tmdbMovieId)).toEqual([11]);
+  });
+});
+
+describe("withoutKnown", () => {
+  it("keeps order and drops seen, watchlist and ignored", () => {
+    const movies = [10, 11, 12, 13].map(candidate);
+    const watchlist = [{ tmdbId: 12 }] as unknown as readonly WatchlistMovie[];
+    const result = withoutKnown(movies, [seenMovie(10)], watchlist, [
+      { tmdbId: 13 },
+    ]);
     expect(result.map((m) => m.tmdbMovieId)).toEqual([11]);
   });
 });

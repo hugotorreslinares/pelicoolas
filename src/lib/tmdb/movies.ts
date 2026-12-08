@@ -375,6 +375,21 @@ export function getMoviesByGenre(
   return discoverMovies({ with_genres: String(genreId) }, page);
 }
 
+/** One page of a genre, optionally narrowed to a keyword (a "subcategory"). */
+export function getCategoryMovies(
+  genreId: number,
+  keywordId: number | null,
+  page: number,
+): Promise<MovieListPage> {
+  return discoverMovies(
+    {
+      with_genres: String(genreId),
+      ...(keywordId === null ? {} : { with_keywords: String(keywordId) }),
+    },
+    page,
+  );
+}
+
 export function getMoviesByKeyword(
   keywordId: number,
   page: number,

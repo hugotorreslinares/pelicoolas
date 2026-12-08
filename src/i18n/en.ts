@@ -280,6 +280,14 @@ export const en = {
       `Mark at least ${min} movies as watched and rate your favorites to get suggestions.`,
     couldntLoad:
       "We couldn't load your suggestions. Check your connection and try again.",
+    forYou: "For you",
+    allSubcategories: "All",
+    subcategoriesLabel: (genre: string) => `${genre} subcategories`,
+    categoriesLabel: "Categories",
+    categoryCount: (n: number) => `${n} movies you haven't seen or saved`,
+    loadMore: "Load more",
+    categoryEmpty:
+      "Nothing new here — you've seen, saved or hidden everything we found.",
   },
   insights: {
     heading: "Your movie profile",

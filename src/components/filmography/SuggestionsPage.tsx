@@ -11,15 +11,27 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
 import { ignoreMovie, unignoreMovie } from "@/lib/firebase/firestore";
-import { fetchMovieCandidates } from "@/lib/movieData";
+import { fetchCategoryMovies, fetchMovieCandidates } from "@/lib/movieData";
+import {
+  SUGGESTION_CATEGORIES,
+  categoryLabel,
+  findSuggestionCategory,
+  subcategoryLabel,
+} from "@/lib/suggestionCategories";
 import {
   MIN_SEEDS_FOR_SUGGESTIONS,
   PAGE_MOVIE_LIMIT,
   PAGE_SEED_LIMIT,
   pickSeeds,
   rankMovies,
+  withoutKnown,
 } from "@/lib/suggestions";
 import { getDictionary, type Locale } from "@/i18n";
+import type {
+  IgnoredMovie,
+  SeenMovie,
+  WatchlistMovie,
+} from "@/types/filmography";
 import type { TrendingMovie } from "@/types/movie";
 
 interface SuggestionsPageProps {
@@ -43,6 +55,18 @@ export function SuggestionsPage({ locale }: SuggestionsPageProps) {
   return <SuggestionsGrid userId={user.uid} locale={locale} />;
 }
 
+interface Selection {
+  /** null = "For you", the personalised list. */
+  readonly genreId: number | null;
+  readonly keywordId: number | null;
+}
+
+interface Known {
+  readonly seen: readonly SeenMovie[];
+  readonly watchlist: readonly WatchlistMovie[];
+  readonly ignored: readonly IgnoredMovie[];
+}
+
 function SuggestionsGrid({
   userId,
   locale,
@@ -53,14 +77,210 @@ function SuggestionsGrid({
   const t = getDictionary(locale).suggestions;
   const lists = useProfileLists(userId);
   const ignored = useIgnored(userId);
+  const [selection, setSelection] = useState<Selection>({
+    genreId: null,
+    keywordId: null,
+  });
+  const [openId, setOpenId] = useState<number | null>(null);
+
+  async function handleIgnore(movie: TrendingMovie) {
+    try {
+      await ignoreMovie(userId, {
+        tmdbId: movie.tmdbMovieId,
+        title: movie.title,
+        genreIds: movie.genreIds,
+      });
+      toast(t.ignored(movie.title), {
+        action: {
+          label: t.undo,
+          onClick: () => void unignoreMovie(userId, movie.tmdbMovieId),
+        },
+      });
+    } catch (error) {
+      console.error("ignoreMovie failed", error);
+      toast.error(t.ignoreFailed);
+    }
+  }
+
+  const known: Known | null =
+    lists && ignored
+      ? { seen: lists.seen, watchlist: lists.watchlist, ignored }
+      : null;
+  const category =
+    selection.genreId === null
+      ? undefined
+      : findSuggestionCategory(selection.genreId);
+
+  return (
+    <div className="space-y-4">
+      <h1 className="font-display text-2xl font-bold tracking-tight">
+        {t.heading}
+      </h1>
+
+      <nav aria-label={t.categoriesLabel} className="space-y-3">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <Chip
+            selected={selection.genreId === null}
+            onClick={() => setSelection({ genreId: null, keywordId: null })}
+          >
+            {t.forYou}
+          </Chip>
+          {SUGGESTION_CATEGORIES.map((c) => (
+            <Chip
+              key={c.genreId}
+              selected={selection.genreId === c.genreId}
+              onClick={() =>
+                setSelection({ genreId: c.genreId, keywordId: null })
+              }
+            >
+              {categoryLabel(c, locale)}
+            </Chip>
+          ))}
+        </div>
+        {category && (
+          <div
+            role="group"
+            aria-label={t.subcategoriesLabel(categoryLabel(category, locale))}
+            className="flex flex-wrap gap-2"
+          >
+            <Chip
+              small
+              selected={selection.keywordId === null}
+              onClick={() =>
+                setSelection({ genreId: category.genreId, keywordId: null })
+              }
+            >
+              {t.allSubcategories}
+            </Chip>
+            {category.subs.map((sub) => (
+              <Chip
+                key={sub.keywordId}
+                small
+                selected={selection.keywordId === sub.keywordId}
+                onClick={() =>
+                  setSelection({
+                    genreId: category.genreId,
+                    keywordId: sub.keywordId,
+                  })
+                }
+              >
+                {subcategoryLabel(sub, locale)}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {selection.genreId === null ? (
+        <ForYouMovies
+          known={known}
+          locale={locale}
+          onIgnore={handleIgnore}
+          onOpen={setOpenId}
+        />
+      ) : (
+        <CategoryMovies
+          // Remount per selection: fresh page counter and list.
+          key={`${selection.genreId}:${selection.keywordId}`}
+          genreId={selection.genreId}
+          keywordId={selection.keywordId}
+          known={known}
+          locale={locale}
+          onIgnore={handleIgnore}
+          onOpen={setOpenId}
+        />
+      )}
+
+      {openId !== null && (
+        <MovieDetailsDialog
+          movieId={openId}
+          mediaType="movie"
+          open
+          onOpenChange={(open) => !open && setOpenId(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function Chip({
+  selected,
+  small = false,
+  onClick,
+  children,
+}: {
+  readonly selected: boolean;
+  readonly small?: boolean;
+  readonly onClick: () => void;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <Button
+      type="button"
+      size={small ? "sm" : "default"}
+      variant={selected ? "default" : "outline"}
+      aria-pressed={selected}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  );
+}
+
+interface CardProps {
+  readonly locale: Locale;
+  readonly onIgnore: (movie: TrendingMovie) => Promise<void>;
+  readonly onOpen: (movieId: number) => void;
+}
+
+function MovieGrid({
+  movies,
+  locale,
+  onIgnore,
+  onOpen,
+}: CardProps & { readonly movies: readonly TrendingMovie[] }) {
+  return (
+    <div className={`stagger-in ${GRID_CLASS}`}>
+      {movies.map((movie, index) => (
+        <TrendingCard
+          key={movie.tmdbMovieId}
+          locale={locale}
+          item={movie}
+          eager={index < 6}
+          className="w-full"
+          onIgnore={() => void onIgnore(movie)}
+          onOpen={() => onOpen(movie.tmdbMovieId)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function GridSkeleton() {
+  return (
+    <div className={GRID_CLASS}>
+      {Array.from({ length: 12 }, (_, i) => (
+        <Skeleton key={i} className="aspect-2/3 w-full rounded-lg" />
+      ))}
+    </div>
+  );
+}
+
+/** Taste-based list: recommendations/similar of the user's top favourites. */
+function ForYouMovies({
+  known,
+  locale,
+  onIgnore,
+  onOpen,
+}: CardProps & { readonly known: Known | null }) {
+  const t = getDictionary(locale).suggestions;
   const [candidates, setCandidates] = useState<ReadonlyMap<
     number,
     readonly TrendingMovie[]
   > | null>(null);
   const [failed, setFailed] = useState(false);
-  const [openId, setOpenId] = useState<number | null>(null);
 
-  const seeds = lists ? pickSeeds(lists.seen, PAGE_SEED_LIMIT) : [];
+  const seeds = known ? pickSeeds(known.seen, PAGE_SEED_LIMIT) : [];
   // Refetch only when the set of seeds changes, not on every Firestore echo.
   const seedKey = seeds.map((s) => s.tmdbId).join(",");
 
@@ -95,41 +315,21 @@ function SuggestionsGrid({
   // disappears from the grid the moment the user marks or saves it.
   const movies = useMemo(
     () =>
-      lists && candidates && ignored
+      known && candidates
         ? rankMovies(
             candidates,
-            lists.seen,
-            lists.watchlist,
+            known.seen,
+            known.watchlist,
             PAGE_MOVIE_LIMIT,
-            ignored,
+            known.ignored,
           )
         : [],
-    [lists, candidates, ignored],
+    [known, candidates],
   );
 
-  async function handleIgnore(movie: TrendingMovie) {
-    try {
-      await ignoreMovie(userId, {
-        tmdbId: movie.tmdbMovieId,
-        title: movie.title,
-        genreIds: movie.genreIds,
-      });
-      toast(t.ignored(movie.title), {
-        action: {
-          label: t.undo,
-          onClick: () => void unignoreMovie(userId, movie.tmdbMovieId),
-        },
-      });
-    } catch (error) {
-      console.error("ignoreMovie failed", error);
-      toast.error(t.ignoreFailed);
-    }
-  }
-
-  if (lists && seeds.length < MIN_SEEDS_FOR_SUGGESTIONS) {
+  if (known && seeds.length < MIN_SEEDS_FOR_SUGGESTIONS) {
     return (
       <EmptyState
-        asPageHeading
         icon={CompassIcon}
         title={t.notEnoughHeading}
         body={t.notEnoughBody(MIN_SEEDS_FOR_SUGGESTIONS)}
@@ -140,60 +340,120 @@ function SuggestionsGrid({
       </EmptyState>
     );
   }
-
   if (failed) {
-    return (
-      <div className="space-y-3 text-center">
-        <h1 className="sr-only">{t.heading}</h1>
-        <p className="text-muted-foreground">{t.couldntLoad}</p>
-      </div>
-    );
+    return <p className="text-center text-muted-foreground">{t.couldntLoad}</p>;
   }
-
-  if (!lists || !candidates || !ignored) {
-    return (
-      <div className="space-y-4">
-        <h1 className="sr-only">{t.heading}</h1>
-        <Skeleton className="h-7 w-40" />
-        <div className={GRID_CLASS}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <Skeleton key={i} className="aspect-2/3 w-full rounded-lg" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (!known || !candidates) return <GridSkeleton />;
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight">
-          {t.heading}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {t.count(movies.length)}
-        </p>
-      </div>
-      <div className={`stagger-in ${GRID_CLASS}`}>
-        {movies.map((movie, index) => (
-          <TrendingCard
-            key={movie.tmdbMovieId}
+      <p className="text-sm text-muted-foreground">{t.count(movies.length)}</p>
+      <MovieGrid
+        movies={movies}
+        locale={locale}
+        onIgnore={onIgnore}
+        onOpen={onOpen}
+      />
+    </div>
+  );
+}
+
+/** A genre (optionally narrowed to a subcategory), page by page. */
+function CategoryMovies({
+  genreId,
+  keywordId,
+  known,
+  locale,
+  onIgnore,
+  onOpen,
+}: CardProps & {
+  readonly genreId: number;
+  readonly keywordId: number | null;
+  readonly known: Known | null;
+}) {
+  const t = getDictionary(locale).suggestions;
+  const [pages, setPages] = useState<readonly (readonly TrendingMovie[])[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
+    fetchCategoryMovies(genreId, keywordId, page)
+      .then((result) => {
+        if (cancelled) return;
+        setPages((prev) => [...prev, result.movies]);
+        setTotalPages(result.totalPages);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        console.error("fetchCategoryMovies failed", error);
+        setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [genreId, keywordId, page]);
+
+  const movies = useMemo(() => {
+    if (!known) return [];
+    const unique = new Map<number, TrendingMovie>();
+    for (const m of pages.flat()) unique.set(m.tmdbMovieId, m);
+    return withoutKnown(
+      [...unique.values()],
+      known.seen,
+      known.watchlist,
+      known.ignored,
+    );
+  }, [pages, known]);
+
+  if (failed && pages.length === 0) {
+    return <p className="text-center text-muted-foreground">{t.couldntLoad}</p>;
+  }
+  if (!known || (loading && pages.length === 0)) return <GridSkeleton />;
+
+  const hasMore = page < totalPages;
+
+  return (
+    <div className="space-y-4">
+      {movies.length > 0 ? (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t.categoryCount(movies.length)}
+          </p>
+          <MovieGrid
+            movies={movies}
             locale={locale}
-            item={movie}
-            eager={index < 6}
-            className="w-full"
-            onIgnore={() => void handleIgnore(movie)}
-            onOpen={() => setOpenId(movie.tmdbMovieId)}
+            onIgnore={onIgnore}
+            onOpen={onOpen}
           />
-        ))}
-      </div>
-      {openId !== null && (
-        <MovieDetailsDialog
-          movieId={openId}
-          mediaType="movie"
-          open
-          onOpenChange={(open) => !open && setOpenId(null)}
-        />
+        </>
+      ) : (
+        !loading && (
+          <p className="text-center text-muted-foreground">{t.categoryEmpty}</p>
+        )
+      )}
+      {failed && (
+        <p className="text-center text-sm text-muted-foreground">
+          {t.couldntLoad}
+        </p>
+      )}
+      {hasMore && (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            disabled={loading}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            {t.loadMore}
+          </Button>
+        </div>
       )}
     </div>
   );

@@ -99,6 +99,33 @@ export async function fetchMovieCandidates(
   return data.results;
 }
 
+export interface CategoryPage {
+  readonly movies: readonly TrendingMovie[];
+  readonly totalPages: number;
+}
+
+/** One page of a genre (+ optional subcategory keyword) — see /api/suggestions/category. */
+export async function fetchCategoryMovies(
+  genreId: number,
+  keywordId: number | null,
+  page: number,
+): Promise<CategoryPage> {
+  const query = new URLSearchParams({
+    genre: String(genreId),
+    page: String(page),
+  });
+  if (keywordId !== null) query.set("keyword", String(keywordId));
+  const cacheKey = `category:${query.toString()}`;
+  const cached = readCache<CategoryPage>(cacheKey, MOVIE_CACHE_MAX_AGE_MS);
+  if (cached) return cached;
+
+  const res = await fetch(`/api/suggestions/category?${query}`);
+  if (!res.ok) throw new Error(`category ${query}: ${res.status}`);
+  const data = (await res.json()) as CategoryPage;
+  writeCache(cacheKey, data);
+  return data;
+}
+
 export async function fetchSimilarMovies(
   movieId: number,
 ): Promise<readonly TrendingMovie[]> {
