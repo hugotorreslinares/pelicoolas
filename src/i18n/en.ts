@@ -27,6 +27,8 @@ type Features = readonly [Feature, Feature, Feature, Feature];
 // `Dictionary`'s shape (keys, nesting, interpolation-function signatures).
 export const en = {
   nav: {
+    trailLabel: "Pages you visited",
+    trailHome: "Home",
     search: "Search",
     myFilmographies: "My Filmographies",
     filmographiesShort: "Filmographies",
@@ -474,10 +476,6 @@ export const en = {
   },
   personHeader: {
     viewPhotosOf: (name: string) => `View photos of ${name}`,
-    backToWatchlist: "Back to your watchlist",
-    backToFilmographies: "Back to My Filmographies",
-    backToSearch: "Back to search",
-    backToFilmography: "Back to the previous filmography",
     onThisDay: (year: number, title: string) =>
       `On this day in ${year}, "${title}" was released.`,
     defaultBio: (name: string) =>

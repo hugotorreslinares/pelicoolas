@@ -5,6 +5,7 @@ import { SESSION_HINT_COOKIE } from "@/lib/sessionHint";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileNav } from "@/components/nav/MobileNav";
+import { NavTrail } from "@/components/nav/NavTrail";
 import { OnboardingCarousel } from "@/components/onboarding/OnboardingCarousel";
 import { UsernamePrompt } from "@/components/onboarding/UsernamePrompt";
 import { BadgeEarnedPrompt } from "@/components/badges/BadgeEarnedPrompt";
@@ -489,6 +490,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
           id="main-content"
           class="mx-auto w-full max-w-6xl flex-1 p-4 sm:px-6 lg:px-8"
         >
+          <NavTrail locale={locale} client:load />
           <slot />
         </main>
         <OnboardingCarousel locale={locale} client:idle />

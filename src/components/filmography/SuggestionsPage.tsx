@@ -25,8 +25,12 @@ import {
   categoryLabel,
   findSuggestionCategory,
   genreLabel,
+  parseSuggestionSelection,
   subcategoryLabel,
+  suggestionSelectionToSearch,
+  type SuggestionSelection,
 } from "@/lib/suggestionCategories";
+import { TRAIL_REFRESH_EVENT } from "@/lib/navTrail";
 import {
   buildTasteProfile,
   matchingGenres,
@@ -71,14 +75,6 @@ export function SuggestionsPage({ locale }: SuggestionsPageProps) {
   return <SuggestionsGrid userId={user.uid} locale={locale} />;
 }
 
-interface Selection {
-  /** null = "For you", the personalised list. */
-  readonly genreId: number | null;
-  readonly keywordId: number | null;
-  /** Start year of the chosen decade (e.g. 1980); only applies to genre views. */
-  readonly decade: number | null;
-}
-
 interface Known {
   readonly seen: readonly SeenMovie[];
   readonly watchlist: readonly WatchlistMovie[];
@@ -96,11 +92,11 @@ function SuggestionsGrid({
   const t = getDictionary(locale).suggestions;
   const lists = useProfileLists(userId);
   const ignored = useIgnored(userId);
-  const [selection, setSelection] = useState<Selection>({
-    genreId: null,
-    keywordId: null,
-    decade: null,
-  });
+  const [selection, setSelection] = useState<SuggestionSelection>(() =>
+    // Reopens the view a visitor left (the URL carries it); the grid only
+    // renders client-side, after auth, so reading location here is safe.
+    parseSuggestionSelection(location.search),
+  );
   const [openId, setOpenId] = useState<number | null>(null);
 
   async function handleIgnore(movie: TrendingMovie) {
@@ -131,6 +127,27 @@ function SuggestionsGrid({
           followedPeople: lists.followedPeople,
         }
       : null;
+  // Keep the URL and tab title in step with the view, so the trail of
+  // visited pages can link straight back to it.
+  useEffect(() => {
+    const search = suggestionSelectionToSearch(selection);
+    history.replaceState(null, "", `${location.pathname}${search}`);
+    const genre =
+      selection.genreId === null
+        ? null
+        : findSuggestionCategory(selection.genreId);
+    const sub = genre?.subs.find((x) => x.keywordId === selection.keywordId);
+    document.title = [
+      t.heading,
+      genre && categoryLabel(genre, locale),
+      sub && subcategoryLabel(sub, locale),
+    ]
+      .filter(Boolean)
+      .join(" · ")
+      .concat(" — Pelicoolas");
+    window.dispatchEvent(new Event(TRAIL_REFRESH_EVENT));
+  }, [selection, locale, t.heading]);
+
   const category =
     selection.genreId === null
       ? undefined

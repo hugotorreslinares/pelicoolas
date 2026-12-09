@@ -4,6 +4,8 @@ import type { Dictionary } from "./en";
 // interpolation-function signature is a build-time type error here.
 export const es: Dictionary = {
   nav: {
+    trailLabel: "Páginas que visitaste",
+    trailHome: "Inicio",
     search: "Buscar",
     myFilmographies: "Mis filmografías",
     filmographiesShort: "Filmografías",
@@ -453,10 +455,6 @@ export const es: Dictionary = {
   },
   personHeader: {
     viewPhotosOf: (name) => `Ver fotos de ${name}`,
-    backToWatchlist: "Volver a tu watchlist",
-    backToFilmographies: "Volver a Mis filmografías",
-    backToSearch: "Volver a la búsqueda",
-    backToFilmography: "Volver a la filmografía anterior",
     onThisDay: (year, title) =>
       `Un día como hoy en ${year} se estrenó "${title}".`,
     defaultBio: (name) =>

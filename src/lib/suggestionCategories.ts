@@ -474,3 +474,45 @@ export const SUGGESTION_DECADES: readonly number[] = [
 export function isSuggestionDecade(decade: number): boolean {
   return SUGGESTION_DECADES.includes(decade);
 }
+
+export interface SuggestionSelection {
+  /** null = "For you", the personalised list. */
+  readonly genreId: number | null;
+  readonly keywordId: number | null;
+  /** Start year of the chosen decade (e.g. 1980). */
+  readonly decade: number | null;
+}
+
+/** Reads a selection from a query string, dropping anything not offered. */
+export function parseSuggestionSelection(search: string): SuggestionSelection {
+  const params = new URLSearchParams(search);
+  const genre = Number(params.get("genre"));
+  const genreId = findSuggestionCategory(genre) ? genre : null;
+  const keyword = Number(params.get("keyword"));
+  const decade = Number(params.get("decade"));
+  return {
+    genreId,
+    keywordId:
+      genreId !== null && isSuggestionSubcategory(genreId, keyword)
+        ? keyword
+        : null,
+    decade: isSuggestionDecade(decade) ? decade : null,
+  };
+}
+
+/** The query string (with leading "?", or empty) that reopens a selection. */
+export function suggestionSelectionToSearch(
+  selection: SuggestionSelection,
+): string {
+  const params = new URLSearchParams();
+  if (selection.genreId !== null) {
+    params.set("genre", String(selection.genreId));
+    if (selection.keywordId !== null) {
+      params.set("keyword", String(selection.keywordId));
+    }
+    if (selection.decade !== null)
+      params.set("decade", String(selection.decade));
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}

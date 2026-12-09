@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   SUGGESTION_CATEGORIES,
   isSuggestionDecade,
+  parseSuggestionSelection,
+  suggestionSelectionToSearch,
   isSuggestionSubcategory,
   subcategoryLabel,
 } from "./suggestionCategories";
@@ -41,5 +43,27 @@ describe("SUGGESTION_CATEGORIES", () => {
     expect(isSuggestionDecade(1980)).toBe(true);
     expect(isSuggestionDecade(1985)).toBe(false);
     expect(isSuggestionDecade(1900)).toBe(false);
+  });
+
+  it("round-trips a selection through the query string", () => {
+    const selection = { genreId: 27, keywordId: 12377, decade: 1980 };
+    const search = suggestionSelectionToSearch(selection);
+    expect(search).toBe("?genre=27&keyword=12377&decade=1980");
+    expect(parseSuggestionSelection(search)).toEqual(selection);
+  });
+
+  it("ignores values that are not offered", () => {
+    expect(parseSuggestionSelection("?genre=999&decade=1985")).toEqual({
+      genreId: null,
+      keywordId: null,
+      decade: null,
+    });
+    // A keyword from another genre is dropped, the genre is kept.
+    expect(parseSuggestionSelection("?genre=27&keyword=1")).toEqual({
+      genreId: 27,
+      keywordId: null,
+      decade: null,
+    });
+    expect(suggestionSelectionToSearch(parseSuggestionSelection(""))).toBe("");
   });
 });
