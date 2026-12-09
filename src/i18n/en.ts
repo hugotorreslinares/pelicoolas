@@ -291,6 +291,7 @@ export const en = {
     picksRail: "Picked for you",
     becauseYouWatched: (title: string) => `Because you watched ${title}`,
     moreRail: "More to explore",
+    newOnStreaming: "New on Netflix and Prime Video",
     scrollLeft: "Scroll left",
     scrollRight: "Scroll right",
   },

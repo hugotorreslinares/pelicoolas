@@ -405,6 +405,40 @@ export async function getKeywordName(keywordId: number): Promise<string> {
   return data.name;
 }
 
+// TMDB provider ids (GET /watch/providers/movie): Netflix, Amazon Prime Video.
+const STREAMING_PROVIDER_IDS = "8|119";
+const STREAMING_PAGES = 2; // 20 per page
+
+/**
+ * Most recent releases available on a subscription (flatrate) in `region`
+ * from Netflix or Prime Video. TMDB (JustWatch data) has no "added on" date,
+ * so "new" means newest release date among what is streaming today.
+ */
+export async function getNewOnStreaming(
+  region: string,
+): Promise<readonly TrendingMovie[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const pages = await Promise.all(
+    Array.from({ length: STREAMING_PAGES }, (_, i) =>
+      tmdbFetch("/discover/movie", tmdbMovieListResponseSchema, {
+        watch_region: region,
+        with_watch_providers: STREAMING_PROVIDER_IDS,
+        with_watch_monetization_types: "flatrate",
+        sort_by: "primary_release_date.desc",
+        "primary_release_date.lte": today,
+        "vote_count.gte": "20", // keeps unrated/placeholder entries off the list
+        include_adult: "false",
+        page: String(i + 1),
+      }),
+    ),
+  );
+  const byId = new Map<number, TrendingMovie>();
+  for (const m of pages.flatMap((p) => p.results)) {
+    if (!byId.has(m.id)) byId.set(m.id, toTrendingMovie(m));
+  }
+  return [...byId.values()];
+}
+
 /** Movies in theaters right now in `region` (ISO 3166-1), TMDB's own ordering. */
 export async function getNowPlaying(
   region: string,

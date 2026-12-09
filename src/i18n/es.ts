@@ -273,6 +273,7 @@ export const es: Dictionary = {
     picksRail: "Selección para ti",
     becauseYouWatched: (title) => `Porque viste ${title}`,
     moreRail: "Más para explorar",
+    newOnStreaming: "Nuevas en Netflix y Prime Video",
     scrollLeft: "Desplazar a la izquierda",
     scrollRight: "Desplazar a la derecha",
   },

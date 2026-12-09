@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CompassIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,11 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
 import { ignoreMovie, unignoreMovie } from "@/lib/firebase/firestore";
-import { fetchCategoryMovies, fetchMovieCandidates } from "@/lib/movieData";
+import {
+  fetchCategoryMovies,
+  fetchMovieCandidates,
+  fetchNewOnStreaming,
+} from "@/lib/movieData";
 import {
   SUGGESTION_CATEGORIES,
   categoryLabel,
@@ -25,6 +29,7 @@ import {
   PAGE_SEED_LIMIT,
   buildRails,
   pickSeeds,
+  type SuggestionRail,
   withoutKnown,
 } from "@/lib/suggestions";
 import { getDictionary, type Locale } from "@/i18n";
@@ -310,6 +315,7 @@ function ForYouMovies({
     readonly TrendingMovie[]
   > | null>(null);
   const [failed, setFailed] = useState(false);
+  const [streaming, setStreaming] = useState<readonly TrendingMovie[]>([]);
 
   const seeds = known ? pickSeeds(known.seen, PAGE_SEED_LIMIT) : [];
   // Refetch only when the set of seeds changes, not on every Firestore echo.
@@ -341,6 +347,32 @@ function ForYouMovies({
     // seedKey already encodes `seeds`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedKey]);
+
+  // A nice-to-have row: a failure is logged but never blocks the rest.
+  useEffect(() => {
+    let cancelled = false;
+    fetchNewOnStreaming()
+      .then((movies) => !cancelled && setStreaming(movies))
+      .catch((error: unknown) =>
+        console.error("fetchNewOnStreaming failed", error),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const newOnStreaming = useMemo(
+    () =>
+      known
+        ? withoutKnown(
+            streaming,
+            known.seen,
+            known.watchlist,
+            known.ignored,
+          ).slice(0, STREAMING_RAIL_SIZE)
+        : [],
+    [known, streaming],
+  );
 
   // Seen/watchlist are applied here (not at fetch time), so a movie
   // disappears from its row the moment the user marks or saves it.
@@ -380,33 +412,58 @@ function ForYouMovies({
 
   return (
     <div className="space-y-8">
-      {rails.map((rail) => (
-        <CatalogRail
-          key={rail.id}
-          locale={locale}
-          title={
-            rail.id === "top"
-              ? t.picksRail
-              : rail.seedTitle
-                ? t.becauseYouWatched(rail.seedTitle)
-                : t.moreRail
-          }
-        >
-          {rail.movies.map((movie, index) => (
-            <TrendingCard
-              key={movie.tmdbMovieId}
+      {rails.map((rail, index) => (
+        <Fragment key={rail.id}>
+          <MovieRail
+            rail={rail}
+            locale={locale}
+            onIgnore={onIgnore}
+            onOpen={onOpen}
+          />
+          {index === 0 && newOnStreaming.length >= MIN_STREAMING_RAIL && (
+            <MovieRail
+              rail={{ id: "streaming", movies: newOnStreaming }}
               locale={locale}
-              item={movie}
-              eager={rail.id === "top" && index < 6}
-              className={RAIL_CARD_CLASS}
-              quiet
-              onIgnore={() => void onIgnore(movie)}
-              onOpen={() => onOpen(movie.tmdbMovieId)}
+              onIgnore={onIgnore}
+              onOpen={onOpen}
             />
-          ))}
-        </CatalogRail>
+          )}
+        </Fragment>
       ))}
     </div>
+  );
+}
+
+function MovieRail({
+  rail,
+  locale,
+  onIgnore,
+  onOpen,
+}: CardProps & { readonly rail: SuggestionRail }) {
+  const t = getDictionary(locale).suggestions;
+  const title =
+    rail.id === "top"
+      ? t.picksRail
+      : rail.id === "streaming"
+        ? t.newOnStreaming
+        : rail.seedTitle
+          ? t.becauseYouWatched(rail.seedTitle)
+          : t.moreRail;
+  return (
+    <CatalogRail locale={locale} title={title}>
+      {rail.movies.map((movie, index) => (
+        <TrendingCard
+          key={movie.tmdbMovieId}
+          locale={locale}
+          item={movie}
+          eager={rail.id === "top" && index < 6}
+          className={RAIL_CARD_CLASS}
+          quiet
+          onIgnore={() => void onIgnore(movie)}
+          onOpen={() => onOpen(movie.tmdbMovieId)}
+        />
+      ))}
+    </CatalogRail>
   );
 }
 
@@ -510,6 +567,9 @@ function CategoryMovies({
     </div>
   );
 }
+
+const STREAMING_RAIL_SIZE = 14;
+const MIN_STREAMING_RAIL = 4;
 
 const RAIL_CARD_CLASS = "w-36 shrink-0 snap-start sm:w-40 lg:w-44";
 

@@ -99,6 +99,23 @@ export async function fetchMovieCandidates(
   return data.results;
 }
 
+/** Newest Netflix / Prime Video releases in the visitor's region — see /api/streaming/new. */
+export async function fetchNewOnStreaming(): Promise<readonly TrendingMovie[]> {
+  const region = clientWatchRegion();
+  const cacheKey = `streaming-new:${region}`;
+  const cached = readCache<readonly TrendingMovie[]>(
+    cacheKey,
+    MOVIE_CACHE_MAX_AGE_MS,
+  );
+  if (cached) return cached;
+
+  const res = await fetch(`/api/streaming/new?region=${region}`);
+  if (!res.ok) throw new Error(`streaming-new ${region}: ${res.status}`);
+  const data = (await res.json()) as { results: readonly TrendingMovie[] };
+  writeCache(cacheKey, data.results);
+  return data.results;
+}
+
 export interface CategoryPage {
   readonly movies: readonly TrendingMovie[];
   readonly totalPages: number;
