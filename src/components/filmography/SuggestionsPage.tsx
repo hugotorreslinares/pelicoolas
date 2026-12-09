@@ -6,7 +6,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignInHero } from "@/components/auth/SignInHero";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
+import { CatalogRail } from "./CatalogRail";
 import { TrendingCard } from "./TrendingSlider";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
@@ -20,10 +22,9 @@ import {
 } from "@/lib/suggestionCategories";
 import {
   MIN_SEEDS_FOR_SUGGESTIONS,
-  PAGE_MOVIE_LIMIT,
   PAGE_SEED_LIMIT,
+  buildRails,
   pickSeeds,
-  rankMovies,
   withoutKnown,
 } from "@/lib/suggestions";
 import { getDictionary, type Locale } from "@/i18n";
@@ -113,20 +114,18 @@ function SuggestionsGrid({
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-2xl font-bold tracking-tight">
-        {t.heading}
-      </h1>
+      <h1 className="font-display text-3xl font-medium">{t.heading}</h1>
 
       <nav aria-label={t.categoriesLabel} className="space-y-3">
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          <Chip
+        <div className={cn("flex gap-1 border-b", SCROLL_ROW)}>
+          <Tab
             selected={selection.genreId === null}
             onClick={() => setSelection({ genreId: null, keywordId: null })}
           >
             {t.forYou}
-          </Chip>
+          </Tab>
           {SUGGESTION_CATEGORIES.map((c) => (
-            <Chip
+            <Tab
               key={c.genreId}
               selected={selection.genreId === c.genreId}
               onClick={() =>
@@ -134,28 +133,26 @@ function SuggestionsGrid({
               }
             >
               {categoryLabel(c, locale)}
-            </Chip>
+            </Tab>
           ))}
         </div>
         {category && (
           <div
             role="group"
             aria-label={t.subcategoriesLabel(categoryLabel(category, locale))}
-            className="flex flex-wrap gap-2"
+            className={cn("flex gap-2", SCROLL_ROW)}
           >
-            <Chip
-              small
+            <SubChip
               selected={selection.keywordId === null}
               onClick={() =>
                 setSelection({ genreId: category.genreId, keywordId: null })
               }
             >
               {t.allSubcategories}
-            </Chip>
+            </SubChip>
             {category.subs.map((sub) => (
-              <Chip
+              <SubChip
                 key={sub.keywordId}
-                small
                 selected={selection.keywordId === sub.keywordId}
                 onClick={() =>
                   setSelection({
@@ -165,7 +162,7 @@ function SuggestionsGrid({
                 }
               >
                 {subcategoryLabel(sub, locale)}
-              </Chip>
+              </SubChip>
             ))}
           </div>
         )}
@@ -203,27 +200,60 @@ function SuggestionsGrid({
   );
 }
 
-function Chip({
+// One-line, swipeable rows. The mask fades the clipped right edge so a
+// cut-off item reads as "more this way" instead of a layout bug.
+const SCROLL_ROW =
+  "overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]";
+
+function Tab({
   selected,
-  small = false,
   onClick,
   children,
 }: {
   readonly selected: boolean;
-  readonly small?: boolean;
   readonly onClick: () => void;
   readonly children: React.ReactNode;
 }) {
   return (
-    <Button
+    <button
       type="button"
-      size={small ? "sm" : "default"}
-      variant={selected ? "default" : "outline"}
       aria-pressed={selected}
       onClick={onClick}
+      className={cn(
+        "focus-ring relative h-10 shrink-0 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-150",
+        selected
+          ? "font-medium text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-primary"
+          : "text-muted-foreground hover:text-foreground",
+      )}
     >
       {children}
-    </Button>
+    </button>
+  );
+}
+
+function SubChip({
+  selected,
+  onClick,
+  children,
+}: {
+  readonly selected: boolean;
+  readonly onClick: () => void;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "focus-ring h-8 shrink-0 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors duration-150",
+        selected
+          ? "bg-foreground text-background"
+          : "bg-muted text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -240,7 +270,7 @@ function MovieGrid({
   onOpen,
 }: CardProps & { readonly movies: readonly TrendingMovie[] }) {
   return (
-    <div className={`stagger-in ${GRID_CLASS}`}>
+    <div className={GRID_CLASS}>
       {movies.map((movie, index) => (
         <TrendingCard
           key={movie.tmdbMovieId}
@@ -248,6 +278,7 @@ function MovieGrid({
           item={movie}
           eager={index < 6}
           className="w-full"
+          quiet
           onIgnore={() => void onIgnore(movie)}
           onOpen={() => onOpen(movie.tmdbMovieId)}
         />
@@ -312,19 +343,21 @@ function ForYouMovies({
   }, [seedKey]);
 
   // Seen/watchlist are applied here (not at fetch time), so a movie
-  // disappears from the grid the moment the user marks or saves it.
-  const movies = useMemo(
+  // disappears from its row the moment the user marks or saves it.
+  const rails = useMemo(
     () =>
       known && candidates
-        ? rankMovies(
+        ? buildRails(
             candidates,
+            seeds,
             known.seen,
             known.watchlist,
-            PAGE_MOVIE_LIMIT,
             known.ignored,
           )
         : [],
-    [known, candidates],
+    // seedKey already encodes `seeds`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [known, candidates, seedKey],
   );
 
   if (known && seeds.length < MIN_SEEDS_FOR_SUGGESTIONS) {
@@ -346,14 +379,33 @@ function ForYouMovies({
   if (!known || !candidates) return <GridSkeleton />;
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{t.count(movies.length)}</p>
-      <MovieGrid
-        movies={movies}
-        locale={locale}
-        onIgnore={onIgnore}
-        onOpen={onOpen}
-      />
+    <div className="space-y-8">
+      {rails.map((rail) => (
+        <CatalogRail
+          key={rail.id}
+          locale={locale}
+          title={
+            rail.id === "top"
+              ? t.picksRail
+              : rail.seedTitle
+                ? t.becauseYouWatched(rail.seedTitle)
+                : t.moreRail
+          }
+        >
+          {rail.movies.map((movie, index) => (
+            <TrendingCard
+              key={movie.tmdbMovieId}
+              locale={locale}
+              item={movie}
+              eager={rail.id === "top" && index < 6}
+              className={RAIL_CARD_CLASS}
+              quiet
+              onIgnore={() => void onIgnore(movie)}
+              onOpen={() => onOpen(movie.tmdbMovieId)}
+            />
+          ))}
+        </CatalogRail>
+      ))}
     </div>
   );
 }
@@ -458,6 +510,8 @@ function CategoryMovies({
     </div>
   );
 }
+
+const RAIL_CARD_CLASS = "w-36 shrink-0 snap-start sm:w-40 lg:w-44";
 
 const GRID_CLASS =
   "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6";

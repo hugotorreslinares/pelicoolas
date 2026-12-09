@@ -270,6 +270,11 @@ export const es: Dictionary = {
     loadMore: "Cargar más",
     categoryEmpty:
       "Nada nuevo aquí: ya viste, guardaste o ocultaste todo lo que encontramos.",
+    picksRail: "Selección para ti",
+    becauseYouWatched: (title) => `Porque viste ${title}`,
+    moreRail: "Más para explorar",
+    scrollLeft: "Desplazar a la izquierda",
+    scrollRight: "Desplazar a la derecha",
   },
   insights: {
     heading: "Tu perfil cinéfilo",

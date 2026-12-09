@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { pickSeeds, rankMovies, rankPeople, withoutKnown } from "./suggestions";
+import {
+  buildRails,
+  pickSeeds,
+  rankMovies,
+  rankPeople,
+  withoutKnown,
+} from "./suggestions";
 import type { SeenMovie, WatchlistMovie } from "@/types/filmography";
 import type { MovieDetails, TrendingMovie } from "@/types/movie";
 
@@ -69,6 +75,41 @@ describe("withoutKnown", () => {
       { tmdbId: 13 },
     ]);
     expect(result.map((m) => m.tmdbMovieId)).toEqual([11]);
+  });
+});
+
+describe("buildRails", () => {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => candidate(from + i));
+
+  it("never repeats a movie across rows and skips known ones", () => {
+    const bySeed = new Map([
+      [1, range(100, 130)],
+      [2, range(120, 150)],
+    ]);
+    const seeds = [seenMovie(1), seenMovie(2)];
+    const rails = buildRails(
+      bySeed,
+      seeds,
+      [seenMovie(101)],
+      [],
+      [{ tmdbId: 102 }],
+    );
+    const ids = rails.flatMap((r) => r.movies.map((m) => m.tmdbMovieId));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain(101);
+    expect(ids).not.toContain(102);
+    expect(rails[0].id).toBe("top");
+    expect(rails.some((r) => r.seedTitle === "m2")).toBe(true);
+  });
+
+  it("drops seed rows with too few new movies", () => {
+    const bySeed = new Map([
+      [1, range(100, 120)],
+      [2, [candidate(100), candidate(101)]],
+    ]);
+    const rails = buildRails(bySeed, [seenMovie(1), seenMovie(2)], [], [], []);
+    expect(rails.some((r) => r.id === "seed-2")).toBe(false);
   });
 });
 

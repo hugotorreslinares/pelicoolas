@@ -92,6 +92,68 @@ export function rankMovies(
     .map((e) => e.movie);
 }
 
+export interface SuggestionRail {
+  readonly id: string;
+  /** Set on "because you watched" rails. */
+  readonly seedTitle?: string;
+  readonly movies: readonly TrendingMovie[];
+}
+
+const RAIL_SIZE = 14;
+const MIN_RAIL_SIZE = 4;
+const MAX_SEED_RAILS = 4;
+const MORE_RAIL_SIZE = 20;
+
+/**
+ * Catalog-style rows: the overall top picks first, then one row per
+ * favourite ("because you watched X"), then whatever is left. A movie shows
+ * up in a single row only, so rows never repeat each other.
+ */
+export function buildRails(
+  candidatesBySeed: ReadonlyMap<number, readonly TrendingMovie[]>,
+  seeds: readonly SeenMovie[],
+  seen: readonly SeenMovie[],
+  watchlist: readonly WatchlistMovie[],
+  ignored: KnownMovieIds,
+  limit = PAGE_MOVIE_LIMIT,
+): readonly SuggestionRail[] {
+  const ranked = rankMovies(candidatesBySeed, seen, watchlist, limit, ignored);
+  const shown = new Set<number>();
+  const take = (movies: readonly TrendingMovie[], size: number) => {
+    const picked = movies
+      .filter((m) => !shown.has(m.tmdbMovieId))
+      .slice(0, size);
+    for (const m of picked) shown.add(m.tmdbMovieId);
+    return picked;
+  };
+
+  const rails: SuggestionRail[] = [];
+  const top = take(ranked, RAIL_SIZE);
+  if (top.length > 0) rails.push({ id: "top", movies: top });
+
+  let seedRails = 0;
+  for (const seed of seeds) {
+    if (seedRails === MAX_SEED_RAILS) break;
+    const own = withoutKnown(
+      candidatesBySeed.get(seed.tmdbId) ?? [],
+      seen,
+      watchlist,
+      ignored,
+    ).filter((m) => !shown.has(m.tmdbMovieId));
+    if (own.length < MIN_RAIL_SIZE) continue;
+    rails.push({
+      id: `seed-${seed.tmdbId}`,
+      seedTitle: seed.title,
+      movies: take(own, RAIL_SIZE),
+    });
+    seedRails += 1;
+  }
+
+  const more = take(ranked, MORE_RAIL_SIZE);
+  if (more.length > 0) rails.push({ id: "more", movies: more });
+  return rails;
+}
+
 export interface SuggestedPerson {
   readonly personId: number;
   readonly name: string;

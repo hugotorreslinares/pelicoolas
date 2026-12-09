@@ -4,10 +4,16 @@ import { MovieDetailsDialog } from "./MovieDetailsDialog";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { useMovieActionState } from "@/lib/hooks/useMovieActionState";
 import { tmdbImageUrl, tmdbWidthSrcSet } from "@/lib/tmdb/image";
+import { cn } from "@/lib/utils";
 import { getDictionary, type Locale } from "@/i18n";
 import type { TrendingMovie } from "@/types/movie";
 
 const POSTER_WIDTHS = [185, 342, 500];
+
+// Poster buttons stay out of the way until the card is hovered or focused;
+// touch screens have no hover, so they stay visible there.
+const REVEAL_ON_HOVER =
+  "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
 interface TrendingSliderProps {
   readonly locale: Locale;
@@ -62,6 +68,8 @@ interface TrendingCardProps {
   readonly className?: string;
   /** When set, shows a "not interested" button on the poster. */
   readonly onIgnore?: () => void;
+  /** Catalog look: actions appear on hover/focus only, no zoom or lift, year + score as meta. */
+  readonly quiet?: boolean;
 }
 
 export function TrendingCard({
@@ -71,6 +79,7 @@ export function TrendingCard({
   onOpen,
   className = "w-28 shrink-0 sm:w-32",
   onIgnore,
+  quiet = false,
 }: TrendingCardProps) {
   const t = getDictionary(locale);
   // A signed-out click just opens the dialog, which has its own sign-in
@@ -80,7 +89,12 @@ export function TrendingCard({
 
   return (
     <div className={`group text-left ${className}`}>
-      <div className="card-elevated relative overflow-hidden rounded-lg border">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-lg border",
+          !quiet && "card-elevated",
+        )}
+      >
         <button
           type="button"
           onClick={onOpen}
@@ -97,7 +111,10 @@ export function TrendingCard({
               // signed-out visitor — eager + high priority, rest stay lazy.
               loading={eager ? "eager" : "lazy"}
               fetchPriority={eager ? "high" : undefined}
-              className="aspect-[2/3] w-full bg-muted object-cover transition-transform group-hover:scale-105"
+              className={cn(
+                "aspect-[2/3] w-full bg-muted object-cover",
+                !quiet && "transition-transform group-hover:scale-105",
+              )}
             />
           ) : (
             <div className="flex aspect-[2/3] w-full items-center justify-center bg-muted text-xs text-muted-foreground">
@@ -114,6 +131,7 @@ export function TrendingCard({
           onToggleWatchlist={toggleWatchlist}
           disabled={!ready}
           size="sm"
+          className={quiet ? REVEAL_ON_HOVER : undefined}
         />
         {onIgnore && (
           <button
@@ -121,17 +139,37 @@ export function TrendingCard({
             onClick={onIgnore}
             title={t.suggestions.ignore}
             aria-label={t.suggestions.ignoreFor(item.title)}
-            className="focus-ring absolute top-2 left-2 flex size-8 items-center justify-center rounded-full border bg-secondary text-secondary-foreground shadow hover:bg-accent"
+            className={cn(
+              "focus-ring absolute top-2 left-2 flex size-8 items-center justify-center rounded-full border bg-secondary text-secondary-foreground shadow hover:bg-accent",
+              quiet && REVEAL_ON_HOVER,
+            )}
           >
             <XIcon className="size-4" />
           </button>
         )}
       </div>
-      <p className="mt-1 truncate text-sm font-medium">{item.title}</p>
-      {typeof item.voteAverage === "number" && (
-        <p className="text-xs text-muted-foreground">
-          {Math.round(item.voteAverage * 10)}%
+      <p
+        className={cn("truncate text-sm font-medium", quiet ? "mt-2" : "mt-1")}
+      >
+        {item.title}
+      </p>
+      {quiet ? (
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {[
+            item.releaseYear,
+            typeof item.voteAverage === "number"
+              ? `${Math.round(item.voteAverage * 10)}%`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
+      ) : (
+        typeof item.voteAverage === "number" && (
+          <p className="text-xs text-muted-foreground">
+            {Math.round(item.voteAverage * 10)}%
+          </p>
+        )
       )}
     </div>
   );

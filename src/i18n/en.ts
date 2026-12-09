@@ -288,6 +288,11 @@ export const en = {
     loadMore: "Load more",
     categoryEmpty:
       "Nothing new here — you've seen, saved or hidden everything we found.",
+    picksRail: "Picked for you",
+    becauseYouWatched: (title: string) => `Because you watched ${title}`,
+    moreRail: "More to explore",
+    scrollLeft: "Scroll left",
+    scrollRight: "Scroll right",
   },
   insights: {
     heading: "Your movie profile",
