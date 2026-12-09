@@ -116,6 +116,28 @@ export async function fetchNewOnStreaming(): Promise<readonly TrendingMovie[]> {
   return data.results;
 }
 
+/** "More of what you like" rows — see /api/suggestions/taste. */
+export async function fetchTasteMovies(
+  genreIds: readonly number[],
+  personIds: readonly number[],
+): Promise<readonly TrendingMovie[]> {
+  const query = new URLSearchParams();
+  if (genreIds.length > 0) query.set("genres", genreIds.join(","));
+  if (personIds.length > 0) query.set("people", personIds.join(","));
+  const cacheKey = `taste:${query.toString()}`;
+  const cached = readCache<readonly TrendingMovie[]>(
+    cacheKey,
+    MOVIE_CACHE_MAX_AGE_MS,
+  );
+  if (cached) return cached;
+
+  const res = await fetch(`/api/suggestions/taste?${query}`);
+  if (!res.ok) throw new Error(`taste ${query}: ${res.status}`);
+  const data = (await res.json()) as { results: readonly TrendingMovie[] };
+  writeCache(cacheKey, data.results);
+  return data.results;
+}
+
 export interface CategoryPage {
   readonly movies: readonly TrendingMovie[];
   readonly totalPages: number;

@@ -456,3 +456,12 @@ export function subcategoryLabel(sub: SuggestionSubcategory, locale: Locale) {
     ? sub.es
     : sub.en.charAt(0).toUpperCase() + sub.en.slice(1);
 }
+
+/** A genre's display name, for the genres that have a category. */
+export function genreLabel(
+  genreId: number,
+  locale: Locale,
+): string | undefined {
+  const category = findSuggestionCategory(genreId);
+  return category ? categoryLabel(category, locale) : undefined;
+}

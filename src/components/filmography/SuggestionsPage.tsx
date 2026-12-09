@@ -17,15 +17,23 @@ import {
   fetchCategoryMovies,
   fetchMovieCandidates,
   fetchNewOnStreaming,
+  fetchTasteMovies,
 } from "@/lib/movieData";
 import {
   SUGGESTION_CATEGORIES,
   categoryLabel,
   findSuggestionCategory,
+  genreLabel,
   subcategoryLabel,
 } from "@/lib/suggestionCategories";
 import {
+  buildTasteProfile,
+  matchingGenres,
+  topGenres,
+} from "@/lib/tasteProfile";
+import {
   MIN_SEEDS_FOR_SUGGESTIONS,
+  PAGE_MOVIE_LIMIT,
   PAGE_SEED_LIMIT,
   buildRails,
   pickSeeds,
@@ -34,6 +42,7 @@ import {
 } from "@/lib/suggestions";
 import { getDictionary, type Locale } from "@/i18n";
 import type {
+  FollowedPerson,
   IgnoredMovie,
   SeenMovie,
   WatchlistMovie,
@@ -71,6 +80,7 @@ interface Known {
   readonly seen: readonly SeenMovie[];
   readonly watchlist: readonly WatchlistMovie[];
   readonly ignored: readonly IgnoredMovie[];
+  readonly followedPeople: readonly FollowedPerson[];
 }
 
 function SuggestionsGrid({
@@ -110,7 +120,12 @@ function SuggestionsGrid({
 
   const known: Known | null =
     lists && ignored
-      ? { seen: lists.seen, watchlist: lists.watchlist, ignored }
+      ? {
+          seen: lists.seen,
+          watchlist: lists.watchlist,
+          ignored,
+          followedPeople: lists.followedPeople,
+        }
       : null;
   const category =
     selection.genreId === null
@@ -316,6 +331,27 @@ function ForYouMovies({
   > | null>(null);
   const [failed, setFailed] = useState(false);
   const [streaming, setStreaming] = useState<readonly TrendingMovie[]>([]);
+  const [genreRail, setGenreRail] = useState<readonly TrendingMovie[]>([]);
+  const [peopleRail, setPeopleRail] = useState<readonly TrendingMovie[]>([]);
+
+  const profile = useMemo(
+    () =>
+      known
+        ? buildTasteProfile(known.seen, known.watchlist, known.ignored)
+        : null,
+    [known],
+  );
+  // The user's two best-liked genres and up to five followed people, as
+  // stable keys so the rows refetch only when the taste really changes.
+  const favoriteGenres = useMemo(
+    () => (profile ? topGenres(profile, FAVORITE_GENRE_COUNT) : []),
+    [profile],
+  );
+  const genreKey = favoriteGenres.join(",");
+  const followedIds = (known?.followedPeople ?? [])
+    .slice(0, FOLLOWED_PEOPLE_COUNT)
+    .map((p) => p.tmdbId);
+  const peopleKey = followedIds.join(",");
 
   const seeds = known ? pickSeeds(known.seen, PAGE_SEED_LIMIT) : [];
   // Refetch only when the set of seeds changes, not on every Firestore echo.
@@ -361,6 +397,37 @@ function ForYouMovies({
     };
   }, []);
 
+  // Both are nice-to-have rows: failures are logged, never shown.
+  useEffect(() => {
+    if (favoriteGenres.length === 0) return;
+    let cancelled = false;
+    fetchTasteMovies(favoriteGenres, [])
+      .then((movies) => !cancelled && setGenreRail(movies))
+      .catch((error: unknown) =>
+        console.error("fetchTasteMovies (genres) failed", error),
+      );
+    return () => {
+      cancelled = true;
+    };
+    // genreKey already encodes `favoriteGenres`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [genreKey]);
+
+  useEffect(() => {
+    if (followedIds.length === 0) return;
+    let cancelled = false;
+    fetchTasteMovies([], followedIds)
+      .then((movies) => !cancelled && setPeopleRail(movies))
+      .catch((error: unknown) =>
+        console.error("fetchTasteMovies (people) failed", error),
+      );
+    return () => {
+      cancelled = true;
+    };
+    // peopleKey already encodes `followedIds`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peopleKey]);
+
   const newOnStreaming = useMemo(
     () =>
       known
@@ -385,12 +452,47 @@ function ForYouMovies({
             known.seen,
             known.watchlist,
             known.ignored,
+            PAGE_MOVIE_LIMIT,
+            profile ?? undefined,
           )
         : [],
     // seedKey already encodes `seeds`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [known, candidates, seedKey],
+    [known, candidates, seedKey, profile],
   );
+
+  // Extra rows: unseen/unsaved only, and nothing already in the top row.
+  const topIds = new Set(rails[0]?.movies.map((m) => m.tmdbMovieId));
+  const extraRow = (movies: readonly TrendingMovie[]) =>
+    known
+      ? withoutKnown(movies, known.seen, known.watchlist, known.ignored)
+          .filter((m) => !topIds.has(m.tmdbMovieId))
+          .slice(0, EXTRA_RAIL_SIZE)
+      : [];
+  const genreNames = favoriteGenres
+    .map((id) => genreLabel(id, locale))
+    .filter((n): n is string => n !== undefined)
+    .join(` ${t.and} `);
+  const extraRails: readonly SuggestionRail[] = [
+    { id: "streaming", movies: newOnStreaming },
+    {
+      id: "genres",
+      title: t.moreOfGenres(genreNames),
+      movies: extraRow(genreRail),
+    },
+    { id: "people", title: t.fromFollowed, movies: extraRow(peopleRail) },
+  ].filter((r) => r.movies.length >= MIN_EXTRA_RAIL);
+
+  // "Because you like Horror and Mystery" under a card.
+  const reasonFor = (movie: TrendingMovie): string | undefined => {
+    if (!profile) return undefined;
+    const names = matchingGenres(movie.genreIds, profile)
+      .map((id) => genreLabel(id, locale))
+      .filter((n): n is string => n !== undefined);
+    return names.length > 0
+      ? t.reasonGenres(names.join(` ${t.and} `))
+      : undefined;
+  };
 
   if (known && seeds.length < MIN_SEEDS_FOR_SUGGESTIONS) {
     return (
@@ -417,17 +519,21 @@ function ForYouMovies({
           <MovieRail
             rail={rail}
             locale={locale}
+            reasonFor={reasonFor}
             onIgnore={onIgnore}
             onOpen={onOpen}
           />
-          {index === 0 && newOnStreaming.length >= MIN_STREAMING_RAIL && (
-            <MovieRail
-              rail={{ id: "streaming", movies: newOnStreaming }}
-              locale={locale}
-              onIgnore={onIgnore}
-              onOpen={onOpen}
-            />
-          )}
+          {index === 0 &&
+            extraRails.map((extra) => (
+              <MovieRail
+                key={extra.id}
+                rail={extra}
+                locale={locale}
+                reasonFor={extra.id === "people" ? undefined : reasonFor}
+                onIgnore={onIgnore}
+                onOpen={onOpen}
+              />
+            ))}
         </Fragment>
       ))}
     </div>
@@ -437,18 +543,23 @@ function ForYouMovies({
 function MovieRail({
   rail,
   locale,
+  reasonFor,
   onIgnore,
   onOpen,
-}: CardProps & { readonly rail: SuggestionRail }) {
+}: CardProps & {
+  readonly rail: SuggestionRail;
+  readonly reasonFor?: (movie: TrendingMovie) => string | undefined;
+}) {
   const t = getDictionary(locale).suggestions;
   const title =
-    rail.id === "top"
+    rail.title ??
+    (rail.id === "top"
       ? t.picksRail
       : rail.id === "streaming"
         ? t.newOnStreaming
         : rail.seedTitle
           ? t.becauseYouWatched(rail.seedTitle)
-          : t.moreRail;
+          : t.moreRail);
   return (
     <CatalogRail locale={locale} title={title}>
       {rail.movies.map((movie, index) => (
@@ -459,6 +570,8 @@ function MovieRail({
           eager={rail.id === "top" && index < 6}
           className={RAIL_CARD_CLASS}
           quiet
+          // Seed rows already say why in their title.
+          reason={rail.seedTitle ? undefined : reasonFor?.(movie)}
           onIgnore={() => void onIgnore(movie)}
           onOpen={() => onOpen(movie.tmdbMovieId)}
         />
@@ -569,7 +682,10 @@ function CategoryMovies({
 }
 
 const STREAMING_RAIL_SIZE = 14;
-const MIN_STREAMING_RAIL = 4;
+const EXTRA_RAIL_SIZE = 14;
+const MIN_EXTRA_RAIL = 4;
+const FAVORITE_GENRE_COUNT = 2;
+const FOLLOWED_PEOPLE_COUNT = 5;
 
 const RAIL_CARD_CLASS = "w-36 shrink-0 snap-start sm:w-40 lg:w-44";
 

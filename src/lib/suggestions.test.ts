@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildTasteProfile } from "./tasteProfile";
 import {
   buildRails,
   pickSeeds,
@@ -56,6 +57,48 @@ describe("rankMovies", () => {
     const result = rankMovies(bySeed, [seenMovie(10)], watchlist);
     // 11 is hit twice; 13 (rank 0 in seed 2) beats nothing else remaining.
     expect(result.map((m) => m.tmdbMovieId)).toEqual([11, 13]);
+  });
+});
+
+describe("rankMovies with a taste profile", () => {
+  const withGenres = (id: number, genreIds: number[]): TrendingMovie => ({
+    ...candidate(id),
+    genreIds,
+  });
+  const profile = buildTasteProfile(
+    [
+      { ...seenMovie(1, { rating: 5 }), genreIds: [27] },
+      { ...seenMovie(2, { rating: 5 }), genreIds: [27] },
+    ],
+    [],
+    [{ genreIds: [35] }, { genreIds: [35] }],
+  );
+  // Same seed hits: the comedy comes first in TMDB order, horror second.
+  const bySeed = new Map([[1, [withGenres(10, [35]), withGenres(11, [27])]]]);
+
+  it("keeps TMDB order without a profile", () => {
+    expect(rankMovies(bySeed, [], []).map((m) => m.tmdbMovieId)).toEqual([
+      10, 11,
+    ]);
+  });
+
+  it("lifts liked genres and sinks ignored ones", () => {
+    const result = rankMovies(bySeed, [], [], 12, [], profile);
+    expect(result.map((m) => m.tmdbMovieId)).toEqual([11, 10]);
+  });
+
+  it("lets strong seed agreement outweigh taste", () => {
+    // 10 is a disliked genre but pointed to by six seeds; 11 is liked, one seed.
+    const many = new Map(
+      [1, 2, 3, 4, 5, 6].map((seed) => [
+        seed,
+        seed === 1
+          ? [withGenres(10, [35]), withGenres(11, [27])]
+          : [withGenres(10, [35])],
+      ]),
+    );
+    const result = rankMovies(many, [], [], 12, [], profile);
+    expect(result[0].tmdbMovieId).toBe(10);
   });
 });
 

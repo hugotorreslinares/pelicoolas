@@ -390,6 +390,29 @@ export function getCategoryMovies(
   );
 }
 
+/**
+ * Movies matching ALL of `genreIds` and/or any of `personIds`, decent
+ * ratings only — the "more of what you like" rows. At least one filter.
+ */
+export async function getTasteMovies(
+  filters: {
+    readonly genreIds: readonly number[];
+    readonly personIds: readonly number[];
+  },
+  page: number,
+): Promise<MovieListPage> {
+  const { genreIds, personIds } = filters;
+  return discoverMovies(
+    {
+      ...(genreIds.length > 0 ? { with_genres: genreIds.join(",") } : {}),
+      ...(personIds.length > 0 ? { with_people: personIds.join("|") } : {}),
+      "vote_average.gte": "6",
+      "vote_count.gte": genreIds.length > 0 ? "200" : "50",
+    },
+    page,
+  );
+}
+
 export function getMoviesByKeyword(
   keywordId: number,
   page: number,

@@ -70,6 +70,8 @@ interface TrendingCardProps {
   readonly onIgnore?: () => void;
   /** Catalog look: actions appear on hover/focus only, no zoom or lift, year + score as meta. */
   readonly quiet?: boolean;
+  /** Why this was suggested, shown under the meta line (quiet cards only). */
+  readonly reason?: string;
 }
 
 export function TrendingCard({
@@ -80,6 +82,7 @@ export function TrendingCard({
   className = "w-28 shrink-0 sm:w-32",
   onIgnore,
   quiet = false,
+  reason,
 }: TrendingCardProps) {
   const t = getDictionary(locale);
   // A signed-out click just opens the dialog, which has its own sign-in
@@ -154,16 +157,23 @@ export function TrendingCard({
         {item.title}
       </p>
       {quiet ? (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {[
-            item.releaseYear,
-            typeof item.voteAverage === "number"
-              ? `${Math.round(item.voteAverage * 10)}%`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+        <>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {[
+              item.releaseYear,
+              typeof item.voteAverage === "number"
+                ? `${Math.round(item.voteAverage * 10)}%`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {reason && (
+            <p className="mt-0.5 line-clamp-2 text-xs text-secondary-foreground">
+              {reason}
+            </p>
+          )}
+        </>
       ) : (
         typeof item.voteAverage === "number" && (
           <p className="text-xs text-muted-foreground">

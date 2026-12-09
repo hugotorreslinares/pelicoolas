@@ -5,6 +5,7 @@ import type {
   WatchlistMovie,
 } from "@/types/filmography";
 import type { MovieDetails, TrendingMovie } from "@/types/movie";
+import { tasteScore, type TasteProfile } from "./tasteProfile";
 
 /** Below this there is no taste signal worth suggesting from. */
 export const MIN_SEEDS_FOR_SUGGESTIONS = 3;
@@ -13,6 +14,8 @@ const DEFAULT_SEED_LIMIT = 5;
 /** The suggestions page draws on more favourites to reach a full grid. */
 export const PAGE_SEED_LIMIT = 15;
 export const PAGE_MOVIE_LIMIT = 60;
+/** How many "seed hits" a fully-liked (or fully-disliked) genre mix is worth. */
+const TASTE_WEIGHT = 2;
 const CAST_SEED_DEPTH = 5; // top-billed only — extras would dominate the count
 
 /**
@@ -66,11 +69,12 @@ export function rankMovies(
   watchlist: readonly WatchlistMovie[],
   limit = 12,
   ignored: readonly Pick<IgnoredMovie, "tmdbId">[] = [],
+  profile?: TasteProfile,
 ): readonly TrendingMovie[] {
   const excluded = knownIds(seen, watchlist, ignored);
   const byId = new Map<
     number,
-    { movie: TrendingMovie; hits: number; bestRank: number }
+    RankEntry & { hits: number; bestRank: number }
   >();
 
   for (const list of candidatesBySeed.values()) {
@@ -87,7 +91,7 @@ export function rankMovies(
   }
 
   return [...byId.values()]
-    .sort((a, b) => b.hits - a.hits || a.bestRank - b.bestRank)
+    .sort((a, b) => rankScore(b, profile) - rankScore(a, profile))
     .slice(0, limit)
     .map((e) => e.movie);
 }
@@ -96,6 +100,8 @@ export interface SuggestionRail {
   readonly id: string;
   /** Set on "because you watched" rails. */
   readonly seedTitle?: string;
+  /** Overrides the default title for this row id. */
+  readonly title?: string;
   readonly movies: readonly TrendingMovie[];
 }
 
@@ -116,8 +122,16 @@ export function buildRails(
   watchlist: readonly WatchlistMovie[],
   ignored: KnownMovieIds,
   limit = PAGE_MOVIE_LIMIT,
+  profile?: TasteProfile,
 ): readonly SuggestionRail[] {
-  const ranked = rankMovies(candidatesBySeed, seen, watchlist, limit, ignored);
+  const ranked = rankMovies(
+    candidatesBySeed,
+    seen,
+    watchlist,
+    limit,
+    ignored,
+    profile,
+  );
   const shown = new Set<number>();
   const take = (movies: readonly TrendingMovie[], size: number) => {
     const picked = movies
@@ -152,6 +166,19 @@ export function buildRails(
   const more = take(ranked, MORE_RAIL_SIZE);
   if (more.length > 0) rails.push({ id: "more", movies: more });
   return rails;
+}
+
+interface RankEntry {
+  readonly movie: TrendingMovie;
+  readonly hits: number;
+  readonly bestRank: number;
+}
+
+// Seed hits lead; taste shifts a movie by up to ±TASTE_WEIGHT hits; TMDB's own
+// order breaks ties (a rank never outweighs a single hit).
+function rankScore(entry: RankEntry, profile?: TasteProfile): number {
+  const taste = profile ? tasteScore(entry.movie.genreIds, profile) : 0;
+  return entry.hits + TASTE_WEIGHT * taste - entry.bestRank * 0.01;
 }
 
 export interface SuggestedPerson {
