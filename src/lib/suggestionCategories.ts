@@ -465,3 +465,12 @@ export function genreLabel(
   const category = findSuggestionCategory(genreId);
   return category ? categoryLabel(category, locale) : undefined;
 }
+
+/** Decades offered as a filter (start year), oldest first. */
+export const SUGGESTION_DECADES: readonly number[] = [
+  1960, 1970, 1980, 1990, 2000, 2010, 2020,
+];
+
+export function isSuggestionDecade(decade: number): boolean {
+  return SUGGESTION_DECADES.includes(decade);
+}

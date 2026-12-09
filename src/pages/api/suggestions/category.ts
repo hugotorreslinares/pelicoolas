@@ -3,6 +3,7 @@ import { getCategoryMovies } from "@/lib/tmdb/movies";
 import { TmdbError } from "@/lib/tmdb/client";
 import {
   findSuggestionCategory,
+  isSuggestionDecade,
   isSuggestionSubcategory,
 } from "@/lib/suggestionCategories";
 import {
@@ -42,13 +43,19 @@ export const GET: APIRoute = async ({ url, request }) => {
     return errorResponse("Invalid keyword", 400);
   }
 
+  const decadeParam = url.searchParams.get("decade");
+  const decade = decadeParam === null ? null : Number(decadeParam);
+  if (decade !== null && !isSuggestionDecade(decade)) {
+    return errorResponse("Invalid decade", 400);
+  }
+
   const page = Number(url.searchParams.get("page") ?? "1");
   if (!Number.isInteger(page) || page < 1) {
     return errorResponse("Invalid page", 400);
   }
 
   try {
-    const result = await getCategoryMovies(genreId, keywordId, page);
+    const result = await getCategoryMovies(genreId, keywordId, decade, page);
     return jsonResponse(result, CACHE_SECONDS);
   } catch (error) {
     if (error instanceof TmdbError) {

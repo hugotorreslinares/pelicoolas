@@ -147,6 +147,7 @@ export interface CategoryPage {
 export async function fetchCategoryMovies(
   genreId: number,
   keywordId: number | null,
+  decade: number | null,
   page: number,
 ): Promise<CategoryPage> {
   const query = new URLSearchParams({
@@ -154,6 +155,7 @@ export async function fetchCategoryMovies(
     page: String(page),
   });
   if (keywordId !== null) query.set("keyword", String(keywordId));
+  if (decade !== null) query.set("decade", String(decade));
   const cacheKey = `category:${query.toString()}`;
   const cached = readCache<CategoryPage>(cacheKey, MOVIE_CACHE_MAX_AGE_MS);
   if (cached) return cached;

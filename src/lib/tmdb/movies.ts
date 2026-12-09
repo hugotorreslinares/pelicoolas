@@ -375,16 +375,26 @@ export function getMoviesByGenre(
   return discoverMovies({ with_genres: String(genreId) }, page);
 }
 
-/** One page of a genre, optionally narrowed to a keyword (a "subcategory"). */
+/**
+ * One page of a genre, optionally narrowed to a keyword (a "subcategory")
+ * and a decade (its start year, e.g. 1980 = 1980-1989).
+ */
 export function getCategoryMovies(
   genreId: number,
   keywordId: number | null,
+  decade: number | null,
   page: number,
 ): Promise<MovieListPage> {
   return discoverMovies(
     {
       with_genres: String(genreId),
       ...(keywordId === null ? {} : { with_keywords: String(keywordId) }),
+      ...(decade === null
+        ? {}
+        : {
+            "primary_release_date.gte": `${decade}-01-01`,
+            "primary_release_date.lte": `${decade + 9}-12-31`,
+          }),
     },
     page,
   );

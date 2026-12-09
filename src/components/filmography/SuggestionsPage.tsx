@@ -21,6 +21,7 @@ import {
 } from "@/lib/movieData";
 import {
   SUGGESTION_CATEGORIES,
+  SUGGESTION_DECADES,
   categoryLabel,
   findSuggestionCategory,
   genreLabel,
@@ -74,6 +75,8 @@ interface Selection {
   /** null = "For you", the personalised list. */
   readonly genreId: number | null;
   readonly keywordId: number | null;
+  /** Start year of the chosen decade (e.g. 1980); only applies to genre views. */
+  readonly decade: number | null;
 }
 
 interface Known {
@@ -96,6 +99,7 @@ function SuggestionsGrid({
   const [selection, setSelection] = useState<Selection>({
     genreId: null,
     keywordId: null,
+    decade: null,
   });
   const [openId, setOpenId] = useState<number | null>(null);
 
@@ -140,7 +144,13 @@ function SuggestionsGrid({
         <div className={cn("flex gap-1 border-b", SCROLL_ROW)}>
           <Tab
             selected={selection.genreId === null}
-            onClick={() => setSelection({ genreId: null, keywordId: null })}
+            onClick={() =>
+              setSelection((prev) => ({
+                ...prev,
+                genreId: null,
+                keywordId: null,
+              }))
+            }
           >
             {t.forYou}
           </Tab>
@@ -149,7 +159,11 @@ function SuggestionsGrid({
               key={c.genreId}
               selected={selection.genreId === c.genreId}
               onClick={() =>
-                setSelection({ genreId: c.genreId, keywordId: null })
+                setSelection((prev) => ({
+                  ...prev,
+                  genreId: c.genreId,
+                  keywordId: null,
+                }))
               }
             >
               {categoryLabel(c, locale)}
@@ -165,7 +179,11 @@ function SuggestionsGrid({
             <SubChip
               selected={selection.keywordId === null}
               onClick={() =>
-                setSelection({ genreId: category.genreId, keywordId: null })
+                setSelection((prev) => ({
+                  ...prev,
+                  genreId: category.genreId,
+                  keywordId: null,
+                }))
               }
             >
               {t.allSubcategories}
@@ -175,16 +193,24 @@ function SuggestionsGrid({
                 key={sub.keywordId}
                 selected={selection.keywordId === sub.keywordId}
                 onClick={() =>
-                  setSelection({
+                  setSelection((prev) => ({
+                    ...prev,
                     genreId: category.genreId,
                     keywordId: sub.keywordId,
-                  })
+                  }))
                 }
               >
                 {subcategoryLabel(sub, locale)}
               </SubChip>
             ))}
           </div>
+        )}
+        {category && (
+          <DecadePicker
+            locale={locale}
+            decade={selection.decade}
+            onChange={(decade) => setSelection((prev) => ({ ...prev, decade }))}
+          />
         )}
       </nav>
 
@@ -198,9 +224,10 @@ function SuggestionsGrid({
       ) : (
         <CategoryMovies
           // Remount per selection: fresh page counter and list.
-          key={`${selection.genreId}:${selection.keywordId}`}
+          key={`${selection.genreId}:${selection.keywordId}:${selection.decade}`}
           genreId={selection.genreId}
           keywordId={selection.keywordId}
+          decade={selection.decade}
           known={known}
           locale={locale}
           onIgnore={handleIgnore}
@@ -248,6 +275,49 @@ function Tab({
     >
       {children}
     </button>
+  );
+}
+
+/** Segmented "All years / 80s / 90s…" control — quieter than the chips above it. */
+function DecadePicker({
+  locale,
+  decade,
+  onChange,
+}: {
+  readonly locale: Locale;
+  readonly decade: number | null;
+  readonly onChange: (decade: number | null) => void;
+}) {
+  const t = getDictionary(locale).suggestions;
+  const options: readonly { value: number | null; label: string }[] = [
+    { value: null, label: t.allDecades },
+    ...SUGGESTION_DECADES.map((d) => ({ value: d, label: t.decadeLabel(d) })),
+  ];
+  return (
+    <div
+      role="group"
+      aria-label={t.decadesLabel}
+      className={cn("flex", SCROLL_ROW)}
+    >
+      <div className="inline-flex shrink-0 gap-0.5 rounded-lg bg-muted p-0.5">
+        {options.map((option) => (
+          <button
+            key={option.value ?? "all"}
+            type="button"
+            aria-pressed={decade === option.value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "focus-ring h-7 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors duration-150",
+              decade === option.value
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -584,6 +654,7 @@ function MovieRail({
 function CategoryMovies({
   genreId,
   keywordId,
+  decade,
   known,
   locale,
   onIgnore,
@@ -591,6 +662,7 @@ function CategoryMovies({
 }: CardProps & {
   readonly genreId: number;
   readonly keywordId: number | null;
+  readonly decade: number | null;
   readonly known: Known | null;
 }) {
   const t = getDictionary(locale).suggestions;
@@ -604,7 +676,7 @@ function CategoryMovies({
     let cancelled = false;
     setLoading(true);
     setFailed(false);
-    fetchCategoryMovies(genreId, keywordId, page)
+    fetchCategoryMovies(genreId, keywordId, decade, page)
       .then((result) => {
         if (cancelled) return;
         setPages((prev) => [...prev, result.movies]);
@@ -621,7 +693,7 @@ function CategoryMovies({
     return () => {
       cancelled = true;
     };
-  }, [genreId, keywordId, page]);
+  }, [genreId, keywordId, decade, page]);
 
   const movies = useMemo(() => {
     if (!known) return [];
@@ -658,7 +730,9 @@ function CategoryMovies({
         </>
       ) : (
         !loading && (
-          <p className="text-center text-muted-foreground">{t.categoryEmpty}</p>
+          <p className="text-center text-muted-foreground">
+            {decade === null ? t.categoryEmpty : t.categoryEmptyDecade}
+          </p>
         )
       )}
       {failed && (

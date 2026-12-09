@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SUGGESTION_CATEGORIES,
+  isSuggestionDecade,
   isSuggestionSubcategory,
   subcategoryLabel,
 } from "./suggestionCategories";
@@ -34,5 +35,11 @@ describe("SUGGESTION_CATEGORIES", () => {
     const sub = { keywordId: 1, en: "slasher", es: "Slasher" };
     expect(subcategoryLabel(sub, "en")).toBe("Slasher");
     expect(subcategoryLabel({ ...sub, es: "Zombis" }, "es")).toBe("Zombis");
+  });
+
+  it("accepts only whole offered decades", () => {
+    expect(isSuggestionDecade(1980)).toBe(true);
+    expect(isSuggestionDecade(1985)).toBe(false);
+    expect(isSuggestionDecade(1900)).toBe(false);
   });
 });
