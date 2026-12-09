@@ -141,7 +141,7 @@ function SuggestionsGrid({
       <h1 className="font-display text-3xl font-medium">{t.heading}</h1>
 
       <nav aria-label={t.categoriesLabel} className="space-y-3">
-        <div className={cn("flex gap-1 border-b", SCROLL_ROW)}>
+        <div className={cn("flex gap-1 border-b", WRAP_ROW)}>
           <Tab
             selected={selection.genreId === null}
             onClick={() =>
@@ -174,7 +174,7 @@ function SuggestionsGrid({
           <div
             role="group"
             aria-label={t.subcategoriesLabel(categoryLabel(category, locale))}
-            className={cn("flex gap-2", SCROLL_ROW)}
+            className={cn("flex gap-2", WRAP_ROW)}
           >
             <SubChip
               selected={selection.keywordId === null}
@@ -251,6 +251,11 @@ function SuggestionsGrid({
 // cut-off item reads as "more this way" instead of a layout bug.
 const SCROLL_ROW =
   "overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]";
+
+// Tabs and subcategories: on desktop they wrap onto as many rows as needed so
+// every option is visible; on phones they stay one swipeable row.
+const WRAP_ROW =
+  "md:flex-wrap max-md:overflow-x-auto max-md:[-ms-overflow-style:none] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden max-md:[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]";
 
 function Tab({
   selected,
