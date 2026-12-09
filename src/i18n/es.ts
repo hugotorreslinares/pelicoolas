@@ -258,6 +258,9 @@ export const es: Dictionary = {
     noPeopleHeading: "Aún no sigues a nadie",
     noPeopleBody:
       "Sigue a actores y directores y aquí aparecerán todas las películas que han hecho.",
+    onlyUnseen: "Solo no vistas",
+    allSeen: "Ya viste todo lo que coincide",
+    loadMore: "Cargar más",
     paginationLabel: "Páginas",
     previousPage: "Página anterior",
     nextPage: "Página siguiente",

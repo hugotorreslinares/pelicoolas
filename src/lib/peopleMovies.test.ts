@@ -10,6 +10,7 @@ describe("people movies view <-> URL", () => {
     const view = {
       selection: { genreId: 27, keywordId: 12377, decade: 1980 },
       page: 3,
+      unseen: false,
     };
     const search = peopleMoviesViewToSearch(view);
     expect(search).toBe("?genre=27&keyword=12377&decade=1980&page=3");
@@ -20,9 +21,23 @@ describe("people movies view <-> URL", () => {
     const view = {
       selection: { genreId: null, keywordId: null, decade: 1990 },
       page: 1,
+      unseen: false,
     };
     expect(peopleMoviesViewToSearch(view)).toBe("?decade=1990");
     expect(parsePeopleMoviesView("?decade=1990")).toEqual(view);
+  });
+
+  it("keeps the unseen flag and drops the page with it", () => {
+    const view = {
+      selection: { genreId: 27, keywordId: null, decade: null },
+      page: 4,
+      unseen: true,
+    };
+    expect(peopleMoviesViewToSearch(view)).toBe("?genre=27&unseen=1");
+    expect(parsePeopleMoviesView("?genre=27&unseen=1")).toEqual({
+      ...view,
+      page: 1,
+    });
   });
 
   it("falls back to page 1 and drops unknown values", () => {

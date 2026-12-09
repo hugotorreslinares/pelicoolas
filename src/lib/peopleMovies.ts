@@ -7,13 +7,18 @@ import {
 export interface PeopleMoviesView {
   readonly selection: SuggestionSelection;
   readonly page: number;
+  /** Hide what the user already watched. TMDB can't filter that server-side,
+   * so this mode loads "more" instead of numbered pages and keeps no page. */
+  readonly unseen: boolean;
 }
 
 export function parsePeopleMoviesView(search: string): PeopleMoviesView {
-  const page = Number(new URLSearchParams(search).get("page"));
+  const params = new URLSearchParams(search);
+  const page = Number(params.get("page"));
   return {
     selection: parseSuggestionSelection(search),
     page: Number.isInteger(page) && page >= 1 ? page : 1,
+    unseen: params.get("unseen") === "1",
   };
 }
 
@@ -21,6 +26,7 @@ export function parsePeopleMoviesView(search: string): PeopleMoviesView {
 export function peopleMoviesViewToSearch({
   selection,
   page,
+  unseen,
 }: PeopleMoviesView): string {
   const params = new URLSearchParams();
   if (selection.genreId !== null) {
@@ -33,7 +39,8 @@ export function peopleMoviesViewToSearch({
   if (selection.decade !== null) {
     params.set("decade", String(selection.decade));
   }
-  if (page > 1) params.set("page", String(page));
+  if (unseen) params.set("unseen", "1");
+  else if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `?${query}` : "";
 }

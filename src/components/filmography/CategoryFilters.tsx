@@ -171,7 +171,7 @@ function DecadePicker({
   );
 }
 
-function SubChip({
+export function SubChip({
   selected,
   onClick,
   children,

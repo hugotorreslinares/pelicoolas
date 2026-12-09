@@ -275,6 +275,9 @@ export const en = {
     noPeopleHeading: "You don't follow anyone yet",
     noPeopleBody:
       "Follow actors and directors and every movie they've made will show up here.",
+    onlyUnseen: "Only unseen",
+    allSeen: "You've already seen everything that matches",
+    loadMore: "Load more",
     paginationLabel: "Pages",
     previousPage: "Previous page",
     nextPage: "Next page",
