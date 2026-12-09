@@ -35,6 +35,7 @@ export const en = {
     watched: "Watched",
     watchlist: "Watchlist",
     suggestions: "Suggestions",
+    peopleMovies: "Their movies",
     connections: "Connections",
     friends: "Friends",
     movieMap: "Movie Map",
@@ -260,6 +261,25 @@ export const en = {
     couldntFollow: "Couldn't follow this user. Please try again.",
     couldntUnfollow: "Couldn't unfollow this user. Please try again.",
     retry: "Retry",
+  },
+  peopleMovies: {
+    navLabel: "Their movies",
+    heading: "Movies from the people you follow",
+    metaDescription:
+      "Every movie from the actors and directors you follow, filterable by genre, subcategory and decade.",
+    subheading: (n: number) =>
+      n === 1 ? "1 person followed" : `${n} people followed`,
+    allGenres: "All genres",
+    empty: "No movies match these filters",
+    couldntLoad: "Couldn't load the movies. Try again in a moment.",
+    noPeopleHeading: "You don't follow anyone yet",
+    noPeopleBody:
+      "Follow actors and directors and every movie they've made will show up here.",
+    paginationLabel: "Pages",
+    previousPage: "Previous page",
+    nextPage: "Next page",
+    goToPage: (n: number) => `Page ${n}`,
+    pageN: (n: number) => `Page ${n}`,
   },
   suggestions: {
     moviesHeading: "Movies you might like",
@@ -950,6 +970,10 @@ export const en = {
       watchlist: {
         title: "Your watchlist",
         body: "Save the movies and shows you want to watch next, see how long they are, and never lose track of a recommendation.",
+      },
+      peopleMovies: {
+        title: "Every movie from the people you follow",
+        body: "All the films of the actors and directors you follow, in one catalog you can filter by genre, subcategory and decade.",
       },
       suggestions: {
         title: "Movies picked for you",

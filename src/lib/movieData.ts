@@ -167,6 +167,36 @@ export async function fetchCategoryMovies(
   return data;
 }
 
+/** One page of everything the given people worked on — see /api/people-movies. */
+export async function fetchPeopleMovies(
+  personIds: readonly number[],
+  filters: {
+    readonly genreId: number | null;
+    readonly keywordId: number | null;
+    readonly decade: number | null;
+  },
+  page: number,
+): Promise<CategoryPage> {
+  const query = new URLSearchParams({
+    people: personIds.join(","),
+    page: String(page),
+  });
+  if (filters.genreId !== null) query.set("genre", String(filters.genreId));
+  if (filters.keywordId !== null) {
+    query.set("keyword", String(filters.keywordId));
+  }
+  if (filters.decade !== null) query.set("decade", String(filters.decade));
+  const cacheKey = `people-movies:${query.toString()}`;
+  const cached = readCache<CategoryPage>(cacheKey, MOVIE_CACHE_MAX_AGE_MS);
+  if (cached) return cached;
+
+  const res = await fetch(`/api/people-movies?${query}`);
+  if (!res.ok) throw new Error(`people-movies ${query}: ${res.status}`);
+  const data = (await res.json()) as CategoryPage;
+  writeCache(cacheKey, data);
+  return data;
+}
+
 export async function fetchSimilarMovies(
   movieId: number,
 ): Promise<readonly TrendingMovie[]> {

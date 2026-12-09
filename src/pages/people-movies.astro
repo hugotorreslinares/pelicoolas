@@ -1,0 +1,19 @@
+---
+export const prerender = false;
+
+import Layout from "@/layouts/Layout.astro";
+import { PeopleMoviesPage } from "@/components/filmography/PeopleMoviesPage";
+
+import { getDictionary } from "@/i18n";
+
+const locale = Astro.locals.locale;
+const t = getDictionary(locale);
+---
+
+<Layout
+  title={`${t.peopleMovies.navLabel} — Pelicoolas`}
+  description={t.peopleMovies.metaDescription}
+  noindex
+>
+  <PeopleMoviesPage client:load locale={locale} />
+</Layout>

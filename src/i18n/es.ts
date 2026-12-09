@@ -12,6 +12,7 @@ export const es: Dictionary = {
     watched: "Vistas",
     watchlist: "Watchlist",
     suggestions: "Sugerencias",
+    peopleMovies: "Sus películas",
     connections: "Conexiones",
     friends: "Amigos",
     movieMap: "Movie Map",
@@ -242,6 +243,26 @@ export const es: Dictionary = {
     couldntUnfollow:
       "No se pudo dejar de seguir a este usuario. Intenta de nuevo.",
     retry: "Reintentar",
+  },
+  peopleMovies: {
+    navLabel: "Sus películas",
+    heading: "Películas de las personas que sigues",
+    metaDescription:
+      "Todas las películas de los actores y directores que sigues, con filtros por género, subcategoría y década.",
+    subheading: (n) =>
+      n === 1 ? "1 persona seguida" : `${n} personas seguidas`,
+    allGenres: "Todos los géneros",
+    empty: "Ninguna película coincide con estos filtros",
+    couldntLoad:
+      "No pudimos cargar las películas. Inténtalo de nuevo en un momento.",
+    noPeopleHeading: "Aún no sigues a nadie",
+    noPeopleBody:
+      "Sigue a actores y directores y aquí aparecerán todas las películas que han hecho.",
+    paginationLabel: "Páginas",
+    previousPage: "Página anterior",
+    nextPage: "Página siguiente",
+    goToPage: (n) => `Página ${n}`,
+    pageN: (n) => `Página ${n}`,
   },
   suggestions: {
     moviesHeading: "Películas que podrían gustarte",
@@ -928,6 +949,10 @@ export const es: Dictionary = {
       watchlist: {
         title: "Tu watchlist",
         body: "Guarda las películas y series que quieres ver después, mira cuánto duran y no pierdas ninguna recomendación.",
+      },
+      peopleMovies: {
+        title: "Todas las películas de quienes sigues",
+        body: "Las películas de los actores y directores que sigues, en un solo catálogo que puedes filtrar por género, subcategoría y década.",
       },
       suggestions: {
         title: "Películas elegidas para ti",

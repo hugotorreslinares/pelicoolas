@@ -375,6 +375,40 @@ export function getMoviesByGenre(
   return discoverMovies({ with_genres: String(genreId) }, page);
 }
 
+export interface CatalogFilters {
+  readonly genreId: number | null;
+  /** A subcategory keyword; only meaningful together with a genre. */
+  readonly keywordId: number | null;
+  /** Start year of a decade (e.g. 1980 = 1980-1989). */
+  readonly decade: number | null;
+  /** Movies where ANY of these people took part (cast or crew). */
+  readonly personIds: readonly number[];
+}
+
+/** One page of TMDB discover for any mix of genre, subcategory, decade and people. */
+export function getCatalogMovies(
+  filters: CatalogFilters,
+  page: number,
+  minVotes = 50,
+): Promise<MovieListPage> {
+  const { genreId, keywordId, decade, personIds } = filters;
+  return discoverMovies(
+    {
+      "vote_count.gte": String(minVotes),
+      ...(genreId === null ? {} : { with_genres: String(genreId) }),
+      ...(keywordId === null ? {} : { with_keywords: String(keywordId) }),
+      ...(personIds.length === 0 ? {} : { with_people: personIds.join("|") }),
+      ...(decade === null
+        ? {}
+        : {
+            "primary_release_date.gte": `${decade}-01-01`,
+            "primary_release_date.lte": `${decade + 9}-12-31`,
+          }),
+    },
+    page,
+  );
+}
+
 /**
  * One page of a genre, optionally narrowed to a keyword (a "subcategory")
  * and a decade (its start year, e.g. 1980 = 1980-1989).
@@ -385,19 +419,7 @@ export function getCategoryMovies(
   decade: number | null,
   page: number,
 ): Promise<MovieListPage> {
-  return discoverMovies(
-    {
-      with_genres: String(genreId),
-      ...(keywordId === null ? {} : { with_keywords: String(keywordId) }),
-      ...(decade === null
-        ? {}
-        : {
-            "primary_release_date.gte": `${decade}-01-01`,
-            "primary_release_date.lte": `${decade + 9}-12-31`,
-          }),
-    },
-    page,
-  );
+  return getCatalogMovies({ genreId, keywordId, decade, personIds: [] }, page);
 }
 
 /**

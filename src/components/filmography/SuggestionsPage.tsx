@@ -7,8 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SignInHero } from "@/components/auth/SignInHero";
 import { MovieDetailsDialog } from "./MovieDetailsDialog";
 import { CatalogRail } from "./CatalogRail";
+import { CategoryFilters } from "./CategoryFilters";
 import { TrendingCard } from "./TrendingSlider";
-import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useIgnored } from "@/lib/hooks/useIgnored";
 import { useProfileLists } from "@/lib/hooks/useProfileLists";
@@ -20,8 +20,6 @@ import {
   fetchTasteMovies,
 } from "@/lib/movieData";
 import {
-  SUGGESTION_CATEGORIES,
-  SUGGESTION_DECADES,
   categoryLabel,
   findSuggestionCategory,
   genreLabel,
@@ -148,88 +146,16 @@ function SuggestionsGrid({
     window.dispatchEvent(new Event(TRAIL_REFRESH_EVENT));
   }, [selection, locale, t.heading]);
 
-  const category =
-    selection.genreId === null
-      ? undefined
-      : findSuggestionCategory(selection.genreId);
-
   return (
     <div className="space-y-4">
       <h1 className="font-display text-3xl font-medium">{t.heading}</h1>
 
-      <nav aria-label={t.categoriesLabel} className="space-y-3">
-        <div className={cn("flex gap-1 border-b", WRAP_ROW)}>
-          <Tab
-            selected={selection.genreId === null}
-            onClick={() =>
-              setSelection((prev) => ({
-                ...prev,
-                genreId: null,
-                keywordId: null,
-              }))
-            }
-          >
-            {t.forYou}
-          </Tab>
-          {SUGGESTION_CATEGORIES.map((c) => (
-            <Tab
-              key={c.genreId}
-              selected={selection.genreId === c.genreId}
-              onClick={() =>
-                setSelection((prev) => ({
-                  ...prev,
-                  genreId: c.genreId,
-                  keywordId: null,
-                }))
-              }
-            >
-              {categoryLabel(c, locale)}
-            </Tab>
-          ))}
-        </div>
-        {category && (
-          <div
-            role="group"
-            aria-label={t.subcategoriesLabel(categoryLabel(category, locale))}
-            className={cn("flex gap-2", WRAP_ROW)}
-          >
-            <SubChip
-              selected={selection.keywordId === null}
-              onClick={() =>
-                setSelection((prev) => ({
-                  ...prev,
-                  genreId: category.genreId,
-                  keywordId: null,
-                }))
-              }
-            >
-              {t.allSubcategories}
-            </SubChip>
-            {category.subs.map((sub) => (
-              <SubChip
-                key={sub.keywordId}
-                selected={selection.keywordId === sub.keywordId}
-                onClick={() =>
-                  setSelection((prev) => ({
-                    ...prev,
-                    genreId: category.genreId,
-                    keywordId: sub.keywordId,
-                  }))
-                }
-              >
-                {subcategoryLabel(sub, locale)}
-              </SubChip>
-            ))}
-          </div>
-        )}
-        {category && (
-          <DecadePicker
-            locale={locale}
-            decade={selection.decade}
-            onChange={(decade) => setSelection((prev) => ({ ...prev, decade }))}
-          />
-        )}
-      </nav>
+      <CategoryFilters
+        locale={locale}
+        selection={selection}
+        onChange={setSelection}
+        allLabel={t.forYou}
+      />
 
       {selection.genreId === null ? (
         <ForYouMovies
@@ -264,111 +190,6 @@ function SuggestionsGrid({
   );
 }
 
-// One-line, swipeable rows. The mask fades the clipped right edge so a
-// cut-off item reads as "more this way" instead of a layout bug.
-const SCROLL_ROW =
-  "overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]";
-
-// Tabs and subcategories: on desktop they wrap onto as many rows as needed so
-// every option is visible; on phones they stay one swipeable row.
-const WRAP_ROW =
-  "md:flex-wrap max-md:overflow-x-auto max-md:[-ms-overflow-style:none] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden max-md:[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]";
-
-function Tab({
-  selected,
-  onClick,
-  children,
-}: {
-  readonly selected: boolean;
-  readonly onClick: () => void;
-  readonly children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={cn(
-        "focus-ring relative h-10 shrink-0 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-150",
-        selected
-          ? "font-medium text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-primary"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** Segmented "All years / 80s / 90s…" control — quieter than the chips above it. */
-function DecadePicker({
-  locale,
-  decade,
-  onChange,
-}: {
-  readonly locale: Locale;
-  readonly decade: number | null;
-  readonly onChange: (decade: number | null) => void;
-}) {
-  const t = getDictionary(locale).suggestions;
-  const options: readonly { value: number | null; label: string }[] = [
-    { value: null, label: t.allDecades },
-    ...SUGGESTION_DECADES.map((d) => ({ value: d, label: t.decadeLabel(d) })),
-  ];
-  return (
-    <div
-      role="group"
-      aria-label={t.decadesLabel}
-      className={cn("flex", SCROLL_ROW)}
-    >
-      <div className="inline-flex shrink-0 gap-0.5 rounded-lg bg-muted p-0.5">
-        {options.map((option) => (
-          <button
-            key={option.value ?? "all"}
-            type="button"
-            aria-pressed={decade === option.value}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "focus-ring h-7 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors duration-150",
-              decade === option.value
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SubChip({
-  selected,
-  onClick,
-  children,
-}: {
-  readonly selected: boolean;
-  readonly onClick: () => void;
-  readonly children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={cn(
-        "focus-ring h-8 shrink-0 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors duration-150",
-        selected
-          ? "bg-foreground text-background"
-          : "bg-muted text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 interface CardProps {
   readonly locale: Locale;
   readonly onIgnore: (movie: TrendingMovie) => Promise<void>;
@@ -399,7 +220,7 @@ function MovieGrid({
   );
 }
 
-function GridSkeleton() {
+export function GridSkeleton() {
   return (
     <div className={GRID_CLASS}>
       {Array.from({ length: 12 }, (_, i) => (
@@ -785,5 +606,5 @@ const FOLLOWED_PEOPLE_COUNT = 5;
 
 const RAIL_CARD_CLASS = "w-36 shrink-0 snap-start sm:w-40 lg:w-44";
 
-const GRID_CLASS =
+export const GRID_CLASS =
   "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6";

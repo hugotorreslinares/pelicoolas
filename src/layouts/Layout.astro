@@ -16,6 +16,7 @@ import {
   FilmIcon,
   BookmarkIcon,
   CompassIcon,
+  ClapperboardIcon,
   NetworkIcon,
   EyeIcon,
   UsersIcon,
@@ -70,6 +71,7 @@ const isFilmographiesActive = pathname === "/" || pathname === "/filmographies";
 const isWatchedActive = pathname === "/watched";
 const isWatchlistActive = pathname === "/watchlist";
 const isSuggestionsActive = pathname === "/suggestions";
+const isPeopleMoviesActive = pathname === "/people-movies";
 const isConnectionsActive = pathname === "/connections";
 const isMapActive = pathname === "/map";
 const isUpcomingActive = pathname === "/upcoming";
@@ -277,6 +279,14 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             >
               <CompassIcon className="size-4" />
               {t.nav.suggestions}
+            </a>
+            <a
+              href="/people-movies"
+              class={sidebarLinkClass(isPeopleMoviesActive)}
+              aria-current={isPeopleMoviesActive ? "page" : undefined}
+            >
+              <ClapperboardIcon className="size-4" />
+              {t.nav.peopleMovies}
             </a>
             <a
               href="/connections"
