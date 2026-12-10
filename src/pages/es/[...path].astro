@@ -1,0 +1,11 @@
+---
+// Spanish lives under /es (see lib/localePath.ts). Vercel's route table only
+// knows the paths of real pages and answers everything else with a forced
+// 404, so /es/... needs a real route of its own; it re-renders the same page
+// without the prefix. The middleware has already switched the locale to
+// Spanish by the time this runs.
+export const prerender = false;
+
+const { path } = Astro.params;
+return Astro.rewrite(`/${path ?? ""}${Astro.url.search}`);
+---
