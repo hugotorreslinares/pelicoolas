@@ -11,6 +11,7 @@ import RecommendedRow from "@/components/titles/RecommendedRow.astro";
 import { MediaGallery } from "@/components/titles/MediaGallery";
 import { getRecommendedTV, getTVDetails } from "@/lib/tmdb/tv";
 import { statusForTmdbError } from "@/lib/tmdb/client";
+import LoadErrorState from "@/components/titles/LoadErrorState.astro";
 import NotFoundState from "@/components/titles/NotFoundState.astro";
 import { resolveWatchRegion } from "@/lib/region";
 import {
@@ -154,7 +155,7 @@ const subtitle = show
     isNotFound ? (
       <NotFoundState locale={locale} title={t.notFoundPage.showTitle} />
     ) : (
-      error && <p class="text-destructive">{error}</p>
+      error && <LoadErrorState locale={locale} message={error} />
     )
   }
 

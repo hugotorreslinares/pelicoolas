@@ -214,6 +214,7 @@ export function MovieDetailsDialog({
   const t = getDictionary(useLocale()).movie;
   const [view, setView] = useState<DialogView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [showSignIn, setShowSignIn] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -270,7 +271,7 @@ export function MovieDetailsDialog({
       .catch(() =>
         setError(mediaType === "tv" ? t.couldntLoadShow : t.couldntLoadMovie),
       );
-  }, [open, movieId, mediaType, t]);
+  }, [open, movieId, mediaType, t, attempt]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -294,6 +295,14 @@ export function MovieDetailsDialog({
         {error && (
           <div className="py-6 text-center">
             <p className="text-destructive">{error}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
+              {t.retry}
+            </Button>
           </div>
         )}
 

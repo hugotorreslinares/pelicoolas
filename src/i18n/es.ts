@@ -700,6 +700,7 @@ export const es: Dictionary = {
     seasons: (count) => `${count} ${count === 1 ? "temporada" : "temporadas"}`,
     couldntLoadShow: "No pudimos cargar esta serie. Intenta de nuevo.",
     couldntLoadMovie: "No pudimos cargar esta película. Intenta de nuevo.",
+    retry: "Intentar de nuevo",
     close: "Cerrar",
     signInToTrack: (tv) =>
       `para llevar el registro, guardar o recomendar ${tv ? "series" : "películas"}`,
@@ -958,6 +959,8 @@ export const es: Dictionary = {
     movieTitle: "No encontramos esa película",
     showTitle: "No encontramos esa serie",
     personTitle: "No encontramos a esa persona",
+    loadErrorTitle: "Algo salió mal",
+    tryAgain: "Intentar de nuevo",
   },
   signInHero: {
     sections: {

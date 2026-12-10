@@ -722,6 +722,7 @@ export const en = {
       `${count} ${count === 1 ? "season" : "seasons"}`,
     couldntLoadShow: "We couldn't load this show. Please try again.",
     couldntLoadMovie: "We couldn't load this movie. Please try again.",
+    retry: "Try again",
     close: "Close",
     signInToTrack: (tv: boolean) =>
       `to track, save, or recommend ${tv ? "shows" : "movies"}`,
@@ -979,6 +980,8 @@ export const en = {
     movieTitle: "We couldn't find that movie",
     showTitle: "We couldn't find that show",
     personTitle: "We couldn't find that person",
+    loadErrorTitle: "Something went wrong",
+    tryAgain: "Try again",
   },
   signInHero: {
     sections: {

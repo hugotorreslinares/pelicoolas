@@ -1,0 +1,31 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+import { getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+  /** What went wrong, already translated (e.g. "We couldn't load this movie."). */
+  message: string;
+}
+
+const { locale, message } = Astro.props;
+const t = getDictionary(locale).notFoundPage;
+// Same URL again: a transient TMDB failure is the usual cause, so a plain
+// reload is the fix. A link (not a button) keeps this server-rendered.
+const retryHref = Astro.locals.requestPath + Astro.url.search;
+---
+
+<section
+  class="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center"
+  role="alert"
+>
+  <h1 class="text-2xl font-semibold tracking-tight">{t.loadErrorTitle}</h1>
+  <p class="text-muted-foreground">{message}</p>
+  <div class="flex flex-wrap justify-center gap-2">
+    <a href={retryHref} class={buttonVariants()}>{t.tryAgain}</a>
+    <a href="/search" class={buttonVariants({ variant: "outline" })}>
+      {t.search}
+    </a>
+    <a href="/" class={buttonVariants({ variant: "ghost" })}>{t.home}</a>
+  </div>
+</section>
