@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { cachedTmdb } from "./cache";
 
 // Overridable only by the Playwright E2E harness (tests-e2e/), which points
 // this at a local fixture server instead of the real TMDB API — never set
@@ -23,18 +24,24 @@ export async function tmdbFetch<T>(
     url.searchParams.set(key, value);
   }
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      accept: "application/json",
-    },
+  // The raw JSON is what gets cached (not the parsed value): two callers
+  // can hit the same URL with different schemas, and each must get its own
+  // parse of it.
+  const json = await cachedTmdb(url.toString(), async () => {
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        accept: "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new TmdbError(`TMDB request failed: ${response.status} ${path}`);
+    }
+    return (await response.json()) as unknown;
   });
 
-  if (!response.ok) {
-    throw new TmdbError(`TMDB request failed: ${response.status} ${path}`);
-  }
-
-  const result = schema.safeParse(await response.json());
+  const result = schema.safeParse(json);
   if (!result.success) {
     throw new TmdbError(
       `TMDB response shape changed: ${path}: ${result.error.message}`,
