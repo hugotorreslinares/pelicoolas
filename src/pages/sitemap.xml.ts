@@ -39,15 +39,15 @@ export const GET: APIRoute = async ({ site }) => {
     if (!(error instanceof TmdbError)) throw error;
   }
 
-  const locs = [
-    ...STATIC_PATHS.map((p) => `${origin}${p}`),
-    ...personIds.map((id) => `${origin}/person/${id}`),
-    ...movieIds.map((id) => `${origin}/movie/${id}`),
-    ...tvIds.map((id) => `${origin}/tv/${id}`),
-    ...Object.keys(TMDB_MOVIE_GENRES).map((id) => `${origin}/genre/${id}`),
+  const paths = [
+    ...STATIC_PATHS,
+    ...personIds.map((id) => `/person/${id}`),
+    ...movieIds.map((id) => `/movie/${id}`),
+    ...tvIds.map((id) => `/tv/${id}`),
+    ...Object.keys(TMDB_MOVIE_GENRES).map((id) => `/genre/${id}`),
   ];
   const ttl = personIds.length > 0 ? CACHE_SECONDS : 300;
-  return new Response(buildSitemap(locs), {
+  return new Response(buildSitemap(origin, paths), {
     headers: {
       "content-type": "application/xml; charset=utf-8",
       "cache-control": `public, s-maxage=${ttl}, stale-while-revalidate=${ttl * 4}`,

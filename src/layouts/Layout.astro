@@ -32,6 +32,11 @@ import {
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import { getDictionary } from "@/i18n";
+import {
+  isSpanishPath,
+  spanishPath,
+  stripLocalePrefix,
+} from "@/lib/localePath";
 
 interface Props {
   title?: string;
@@ -39,7 +44,7 @@ interface Props {
   showDeployInfo?: boolean;
   /** Pages with no real content for a signed-out crawler (personal dashboards) opt out of indexing. */
   noindex?: boolean;
-  /** Overrides the canonical path when a page duplicates another URL's content (e.g. /filmographies mirrors /). */
+  /** Overrides the canonical path (without any /es prefix) when a page duplicates another URL's content (e.g. /filmographies mirrors /). */
   canonicalPath?: string;
   /** Absolute or root-relative image URL for Open Graph/Twitter previews. */
   image?: string;
@@ -52,22 +57,40 @@ const {
   description = "Track which movies from your favorite actors' and directors' filmographies you've already watched.",
   showDeployInfo = false,
   noindex = false,
-  canonicalPath = Astro.url.pathname,
-  image = "/pwa-512x512.png",
-  imageAlt,
+  canonicalPath,
+  image: imageProp,
+  imageAlt: imageAltProp,
 } = Astro.props;
 
-const canonicalURL = new URL(canonicalPath, Astro.site);
-const ogImageURL = new URL(image, Astro.site);
-
 const locale = Astro.locals.locale;
+
+// The middleware rewrites /es/... to the same page, so the request URL (not
+// Astro.url) is what says which language URL this is.
+const requestPath = Astro.locals.requestPath;
+const onSpanishUrl = isSpanishPath(requestPath);
+const basePath = canonicalPath ?? stripLocalePrefix(requestPath);
+const origin = new URL(Astro.site!).origin;
+const canonicalURL = new URL(
+  onSpanishUrl ? spanishPath(basePath) : basePath,
+  origin,
+);
+const alternateEnURL = new URL(basePath, origin);
+const alternateEsURL = new URL(spanishPath(basePath), origin);
+/** Layout's own navigation keeps a visitor on /es URLs once they are on one. */
+const l = (path: string) => (onSpanishUrl ? spanishPath(path) : path);
+
+const usingDefaultImage = !imageProp;
+const image =
+  imageProp ?? `/api/og/site.png${locale === "es" ? "?lang=es" : ""}`;
+const imageAlt = imageAltProp ?? (usingDefaultImage ? "Pelicoolas" : undefined);
+const ogImageURL = new URL(image, origin);
 const t = getDictionary(locale);
 const signedInHint = Astro.cookies.get(SESSION_HINT_COOKIE)?.value === "1";
 
 // /filmographies mirrors / (same <Dashboard>), so both should read as "on
 // the My Filmographies tab" — otherwise landing on / shows no active state
 // at all.
-const pathname = Astro.url.pathname;
+const pathname = stripLocalePrefix(requestPath);
 const isSearchActive = pathname === "/search";
 const isFilmographiesActive = pathname === "/" || pathname === "/filmographies";
 const isWatchedActive = pathname === "/watched";
@@ -178,6 +201,16 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
         }
       })();
     </script>
+    <script is:inline>
+      // Arriving on a /es URL (from search) is an explicit language choice:
+      // keep the rest of the site, whose links are not prefixed, in Spanish.
+      if (
+        /^\/es(\/|$)/.test(location.pathname) &&
+        !/(?:^|; )locale=es(?:;|$)/.test(document.cookie)
+      ) {
+        document.cookie = "locale=es; path=/; max-age=31536000; samesite=lax";
+      }
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta
@@ -185,9 +218,23 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
       content={noindex ? "noindex, nofollow" : "index, follow"}
     />
     <link rel="canonical" href={canonicalURL} />
+    {
+      !noindex && (
+        <>
+          <link rel="alternate" hreflang="en" href={alternateEnURL} />
+          <link rel="alternate" hreflang="es" href={alternateEsURL} />
+          <link rel="alternate" hreflang="x-default" href={alternateEnURL} />
+        </>
+      )
+    }
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pelicoolas" />
+    <meta property="og:locale" content={locale === "es" ? "es_LA" : "en_US"} />
+    <meta
+      property="og:locale:alternate"
+      content={locale === "es" ? "en_US" : "es_LA"}
+    />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
@@ -245,7 +292,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
       >
         <div class="space-y-6">
           <a
-            href="/"
+            href={l("/")}
             class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
           >
             <img
@@ -262,7 +309,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             >
           </a>
           <a
-            href="/search"
+            href={l("/search")}
             class={`focus-ring flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${
               isSearchActive ? "bg-muted text-foreground" : ""
             }`}
@@ -273,7 +320,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
           </a>
           <nav aria-label="Main" class="flex flex-col gap-1">
             <a
-              href="/filmographies"
+              href={l("/filmographies")}
               class={sidebarLinkClass(isFilmographiesActive)}
               aria-current={isFilmographiesActive ? "page" : undefined}
             >
@@ -281,7 +328,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.myFilmographies}
             </a>
             <a
-              href="/watched"
+              href={l("/watched")}
               class={sidebarLinkClass(isWatchedActive)}
               aria-current={isWatchedActive ? "page" : undefined}
             >
@@ -289,7 +336,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.watched}
             </a>
             <a
-              href="/watchlist"
+              href={l("/watchlist")}
               class={sidebarLinkClass(isWatchlistActive)}
               aria-current={isWatchlistActive ? "page" : undefined}
             >
@@ -297,7 +344,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.watchlist}
             </a>
             <a
-              href="/suggestions"
+              href={l("/suggestions")}
               class={sidebarLinkClass(isSuggestionsActive)}
               aria-current={isSuggestionsActive ? "page" : undefined}
             >
@@ -305,7 +352,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.suggestions}
             </a>
             <a
-              href="/people-movies"
+              href={l("/people-movies")}
               class={sidebarLinkClass(isPeopleMoviesActive)}
               aria-current={isPeopleMoviesActive ? "page" : undefined}
             >
@@ -313,7 +360,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.peopleMovies}
             </a>
             <a
-              href="/connections"
+              href={l("/connections")}
               class={sidebarLinkClass(isConnectionsActive)}
               aria-current={isConnectionsActive ? "page" : undefined}
             >
@@ -321,7 +368,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.connections}
             </a>
             <a
-              href="/map"
+              href={l("/map")}
               class={sidebarLinkClass(isMapActive)}
               aria-current={isMapActive ? "page" : undefined}
             >
@@ -329,7 +376,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.movieMap}
             </a>
             <a
-              href="/upcoming"
+              href={l("/upcoming")}
               class={sidebarLinkClass(isUpcomingActive)}
               aria-current={isUpcomingActive ? "page" : undefined}
             >
@@ -337,7 +384,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.upcoming}
             </a>
             <a
-              href="/trending"
+              href={l("/trending")}
               class={sidebarLinkClass(isTrendingActive)}
               aria-current={isTrendingActive ? "page" : undefined}
             >
@@ -345,7 +392,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.trending}
             </a>
             <a
-              href="/friends"
+              href={l("/friends")}
               class={sidebarLinkClass(isFriendsActive)}
               aria-current={isFriendsActive ? "page" : undefined}
             >
@@ -356,7 +403,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.lists}
             </p>
             <a
-              href="/lists"
+              href={l("/lists")}
               class={sidebarLinkClass(isListsActive)}
               aria-current={isListsActive ? "page" : undefined}
             >
@@ -364,7 +411,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               {t.nav.myLists}
             </a>
             <a
-              href="/halloween"
+              href={l("/halloween")}
               class={sidebarLinkClass(isHalloweenActive)}
               aria-current={isHalloweenActive ? "page" : undefined}
             >
@@ -395,7 +442,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 p-4 sm:px-6 lg:px-8"
           >
             <a
-              href="/"
+              href={l("/")}
               class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
             >
               <img
@@ -422,7 +469,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   client:idle
                 />
                 <a
-                  href="/filmographies"
+                  href={l("/filmographies")}
                   class={navLinkClass(isFilmographiesActive)}
                   aria-current={isFilmographiesActive ? "page" : undefined}
                   title={t.nav.myFilmographies}
@@ -431,7 +478,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.myFilmographies}</span>
                 </a>
                 <a
-                  href="/watched"
+                  href={l("/watched")}
                   class={navLinkClass(isWatchedActive)}
                   aria-current={isWatchedActive ? "page" : undefined}
                   title={t.nav.watched}
@@ -440,7 +487,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.watched}</span>
                 </a>
                 <a
-                  href="/watchlist"
+                  href={l("/watchlist")}
                   class={navLinkClass(isWatchlistActive)}
                   aria-current={isWatchlistActive ? "page" : undefined}
                   title={t.nav.watchlist}
@@ -449,7 +496,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.watchlist}</span>
                 </a>
                 <a
-                  href="/connections"
+                  href={l("/connections")}
                   class={navLinkClass(isConnectionsActive)}
                   aria-current={isConnectionsActive ? "page" : undefined}
                   title={t.nav.connections}
@@ -458,7 +505,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.connections}</span>
                 </a>
                 <a
-                  href="/map"
+                  href={l("/map")}
                   class={navLinkClass(isMapActive)}
                   aria-current={isMapActive ? "page" : undefined}
                   title={t.nav.movieMap}
@@ -467,7 +514,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.movieMap}</span>
                 </a>
                 <a
-                  href="/upcoming"
+                  href={l("/upcoming")}
                   class={navLinkClass(isUpcomingActive)}
                   aria-current={isUpcomingActive ? "page" : undefined}
                   title={t.nav.upcoming}
@@ -476,7 +523,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.upcoming}</span>
                 </a>
                 <a
-                  href="/friends"
+                  href={l("/friends")}
                   class={navLinkClass(isFriendsActive)}
                   aria-current={isFriendsActive ? "page" : undefined}
                   title={t.nav.friends}
@@ -485,7 +532,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.friends}</span>
                 </a>
                 <a
-                  href="/lists"
+                  href={l("/lists")}
                   class={navLinkClass(isListsActive)}
                   aria-current={isListsActive ? "page" : undefined}
                   title={`${t.nav.lists}: ${t.nav.myLists}`}
@@ -494,7 +541,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                   <span class="sr-only">{t.nav.myLists}</span>
                 </a>
                 <a
-                  href="/halloween"
+                  href={l("/halloween")}
                   class={navLinkClass(isHalloweenActive)}
                   aria-current={isHalloweenActive ? "page" : undefined}
                   title={`${t.nav.lists}: ${t.nav.halloween}`}
@@ -537,7 +584,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
           >
             <div class="space-y-2">
               <a
-                href="/"
+                href={l("/")}
                 class="focus-ring flex items-center gap-2 font-logo tracking-wide"
               >
                 <img
@@ -558,28 +605,28 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               <ul class="space-y-1 text-muted-foreground">
                 <li>
                   <a
-                    href="/search"
+                    href={l("/search")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.nav.search}</a
                   >
                 </li>
                 <li>
                   <a
-                    href="/filmographies"
+                    href={l("/filmographies")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.nav.myFilmographies}</a
                   >
                 </li>
                 <li>
                   <a
-                    href="/watchlist"
+                    href={l("/watchlist")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.nav.watchlist}</a
                   >
                 </li>
                 <li>
                   <a
-                    href="/map"
+                    href={l("/map")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.nav.movieMap}</a
                   >
@@ -591,14 +638,14 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               <ul class="space-y-1 text-muted-foreground">
                 <li>
                   <a
-                    href="/friends"
+                    href={l("/friends")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.nav.friends}</a
                   >
                 </li>
                 <li>
                   <a
-                    href="/halloween"
+                    href={l("/halloween")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.footer.halloweenLink}</a
                   >
@@ -619,7 +666,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               <ul class="space-y-1 text-muted-foreground">
                 <li>
                   <a
-                    href="/privacy"
+                    href={l("/privacy")}
                     class="focus-ring hover:text-foreground hover:underline"
                     >{t.footer.privacyLink}</a
                   >
@@ -644,7 +691,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
       {
         bottomTabs.map(({ href, label, Icon, active }) => (
           <a
-            href={href}
+            href={l(href)}
             aria-current={active ? "page" : undefined}
             class={`focus-ring flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium transition-colors ${
               active ? "text-primary" : "text-muted-foreground"

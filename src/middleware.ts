@@ -1,5 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 import { LOCALE_COOKIE, resolveLocale } from "@/i18n";
+import { isSpanishPath, stripLocalePrefix } from "@/lib/localePath";
 
 /**
  * Google's own auth/identity domains are wildcarded broadly on purpose: the
@@ -41,12 +42,22 @@ const CSP = [
 ].join("; ");
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  context.locals.locale = resolveLocale(
+  // A rewrite re-enters this middleware with the same locals — the locale
+  // chosen on the first pass (/es/... means Spanish) must survive it.
+  context.locals.locale ??= resolveLocale(
     context.cookies.get(LOCALE_COOKIE)?.value,
     context.request.headers.get("accept-language"),
   );
 
-  const response = await next();
+  const { pathname, search } = new URL(context.request.url);
+  context.locals.requestPath ??= pathname;
+  const isSpanishPage =
+    isSpanishPath(pathname) && !pathname.startsWith("/es/api");
+  if (isSpanishPage) context.locals.locale = "es";
+
+  const response = await (isSpanishPage
+    ? next(stripLocalePrefix(pathname) + search)
+    : next());
   response.headers.set("Content-Security-Policy", CSP);
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");

@@ -24,6 +24,8 @@ declare namespace App {
   interface Locals {
     /** Set by middleware.ts — cookie override, else Accept-Language, else DEFAULT_LOCALE. */
     locale: import("./i18n").Locale;
+    /** Pathname the visitor actually requested, before the /es rewrite. */
+    requestPath: string;
   }
 }
 

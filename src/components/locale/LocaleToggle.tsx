@@ -5,6 +5,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { LOCALE_COOKIE, type Locale } from "@/i18n";
+import { isSpanishPath, stripLocalePrefix } from "@/lib/localePath";
 
 interface LocaleToggleProps {
   readonly locale: Locale;
@@ -20,6 +21,13 @@ export function LocaleToggle({ locale, label }: LocaleToggleProps) {
   function toggle() {
     const next: Locale = locale === "en" ? "es" : "en";
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`;
+    // /es/... is Spanish whatever the cookie says, so going back to English
+    // has to leave that URL; Spanish keeps the page (cookie decides).
+    const { pathname, search, hash } = window.location;
+    if (next === "en" && isSpanishPath(pathname)) {
+      window.location.assign(stripLocalePrefix(pathname) + search + hash);
+      return;
+    }
     window.location.reload();
   }
 
