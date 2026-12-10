@@ -2,9 +2,9 @@
   "ci": {
     "collect": {
       "url": [
-        "https://pelicoolas.vercel.app/",
-        "https://pelicoolas.vercel.app/search",
-        "https://pelicoolas.vercel.app/watchlist"
+        "https://pelicoolas.com/",
+        "https://pelicoolas.com/search",
+        "https://pelicoolas.com/movie/550"
       ],
       "numberOfRuns": 2
     },
