@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import geistLatinFont from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import limelightLatinFont from "@fontsource/limelight/files/limelight-latin-400-normal.woff2?url";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { SESSION_HINT_COOKIE } from "@/lib/sessionHint";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -145,6 +147,22 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Latin subsets of the two fonts used above the fold. Without these the
+         browser only finds them after parsing the CSS (~0.5s later). -->
+    <link
+      rel="preload"
+      href={geistLatinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={limelightLatinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <script is:inline>
       // Blocking, runs before first paint — avoids a flash of the wrong theme.
@@ -230,7 +248,13 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
             href="/"
             class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
           >
-            <img src="/logo.png" alt="" width="32" height="32" class="size-8" />
+            <img
+              src="/logo-64.webp"
+              alt=""
+              width="32"
+              height="32"
+              class="size-8"
+            />
             PELICOOLAS
             <span
               class="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase"
@@ -375,7 +399,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
               class="focus-ring flex items-center gap-2 font-logo text-lg tracking-wide"
             >
               <img
-                src="/logo.png"
+                src="/logo-64.webp"
                 alt=""
                 width="32"
                 height="32"
@@ -517,7 +541,7 @@ const deployedAt = new Date(__BUILD_TIME__).toLocaleString(
                 class="focus-ring flex items-center gap-2 font-logo tracking-wide"
               >
                 <img
-                  src="/logo.png"
+                  src="/logo-64.webp"
                   alt=""
                   width="28"
                   height="28"

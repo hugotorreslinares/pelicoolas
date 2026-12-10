@@ -49,7 +49,7 @@ export function WelcomeHero({ locale, posters = [] }: WelcomeHeroProps) {
         </>
       )}
       <img
-        src="/logo.png"
+        src="/logo-256.webp"
         alt=""
         width={128}
         height={128}

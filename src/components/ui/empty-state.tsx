@@ -25,7 +25,7 @@ export function EmptyState({
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border border-dashed bg-muted/30 px-6 py-10 text-center">
       <div className="relative">
         <img
-          src="/logo.png"
+          src="/logo-256.webp"
           alt=""
           width={80}
           height={80}

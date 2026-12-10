@@ -23,7 +23,7 @@ export function SignInHero({ locale, section }: SignInHeroProps) {
     >
       <div className="flex flex-col items-center space-y-4 px-4 py-12 text-center">
         <img
-          src="/logo.png"
+          src="/logo-256.webp"
           alt=""
           width={96}
           height={96}

@@ -63,7 +63,7 @@ export function UsernamePrompt({ locale }: UsernamePromptProps) {
       <DialogContent showCloseButton={false} className="max-w-sm gap-4 p-6">
         <div className="space-y-2">
           <img
-            src="/logo.png"
+            src="/logo-256.webp"
             alt=""
             width={128}
             height={128}

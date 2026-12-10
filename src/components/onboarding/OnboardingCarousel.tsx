@@ -53,7 +53,7 @@ export function OnboardingCarousel({ locale }: OnboardingCarouselProps) {
       <DialogContent className="max-w-md gap-6 p-6 sm:max-w-md">
         <div className="space-y-3">
           <img
-            src="/logo.png"
+            src="/logo-256.webp"
             alt=""
             width={128}
             height={128}
