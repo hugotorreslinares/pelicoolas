@@ -13,6 +13,7 @@ import {
   toReleaseYear,
   toWatchProviders,
 } from "./movies";
+import { tmdbLanguageTag, type TmdbLanguage } from "./language";
 
 const TRENDING_LIMIT = 10;
 
@@ -86,7 +87,7 @@ export async function getRecommendedTV(
   }));
 }
 
-const POPULAR_TV_PAGES = 5; // mirrors getPopularMovieIds/getPopularPersonIds
+const POPULAR_TV_PAGES = 10; // mirrors getPopularMovieIds/getPopularPersonIds
 
 export async function getPopularTVIds(): Promise<readonly number[]> {
   const pages = await Promise.all(
@@ -104,12 +105,21 @@ const CAST_LIMIT = 10;
 export async function getTVDetails(
   tvId: number,
   region: string,
+  language: TmdbLanguage = "en",
 ): Promise<TVDetails> {
-  const data = await tmdbFetch(`/tv/${tvId}`, tmdbTVDetailsResponseSchema, {
-    append_to_response: "credits,external_ids,watch/providers,videos,images",
-    include_image_language: "en,null",
-    include_video_language: "en,es",
-  });
+  // Same split as getMovieDetails: English rich call + a plain localized one.
+  const [data, localized] = await Promise.all([
+    tmdbFetch(`/tv/${tvId}`, tmdbTVDetailsResponseSchema, {
+      append_to_response: "credits,external_ids,watch/providers,videos,images",
+      include_image_language: "en,null",
+      include_video_language: "en,es",
+    }),
+    language === "en"
+      ? Promise.resolve(null)
+      : tmdbFetch(`/tv/${tvId}`, tmdbTVDetailsResponseSchema, {
+          language: tmdbLanguageTag(language),
+        }),
+  ]);
 
   const externalRatings = await getExternalRatings(data.external_ids?.imdb_id);
 
@@ -122,11 +132,15 @@ export async function getTVDetails(
     stills: pickStills(data.images?.backdrops),
     clips: pickClips(data.videos?.results),
     releaseYear: toReleaseYear(data.first_air_date),
-    overview: data.overview,
+    releaseDate: data.first_air_date || null,
+    overview: localized?.overview || data.overview,
+    voteCount: data.vote_count ?? null,
+    localizedTitle:
+      localized && localized.name !== data.name ? localized.name : null,
     seasonCount: data.number_of_seasons ?? null,
     episodeCount: data.number_of_episodes ?? null,
     voteAverage: data.vote_average ?? null,
-    genres: data.genres.map((g) => g.name),
+    genres: (localized?.genres ?? data.genres).map((g) => g.name),
     genreIds: data.genres.map((g) => g.id),
     crew: (data.created_by ?? []).map((c) => ({
       personId: c.id,

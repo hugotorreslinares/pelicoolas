@@ -21,6 +21,7 @@ import type {
   TmdbMovieDetailsResponse,
   TmdbTVDetailsResponse,
 } from "@/types/tmdb";
+import { tmdbLanguageTag, type TmdbLanguage } from "./language";
 
 export function toReleaseYear(releaseDate: string | undefined): number | null {
   if (!releaseDate) return null;
@@ -178,16 +179,22 @@ export function toWatchProviders(
 export async function getMovieDetails(
   movieId: number,
   region: string,
+  language: TmdbLanguage = "en",
 ): Promise<MovieDetails> {
-  const data = await tmdbFetch(
-    `/movie/${movieId}`,
-    tmdbMovieDetailsResponseSchema,
-    {
+  // The rich call stays in English (its credits/keywords become stored
+  // records); a plain second call supplies the visitor's-language text.
+  const [data, localized] = await Promise.all([
+    tmdbFetch(`/movie/${movieId}`, tmdbMovieDetailsResponseSchema, {
       append_to_response: "credits,watch/providers,videos,images,keywords",
       include_image_language: "en,null",
       include_video_language: "en,es",
-    },
-  );
+    }),
+    language === "en"
+      ? Promise.resolve(null)
+      : tmdbFetch(`/movie/${movieId}`, tmdbMovieDetailsResponseSchema, {
+          language: tmdbLanguageTag(language),
+        }),
+  ]);
 
   const externalRatings = await getExternalRatings(data.imdb_id);
 
@@ -202,10 +209,15 @@ export async function getMovieDetails(
     keywords: (data.keywords?.keywords ?? []).slice(0, 8),
     collection: data.belongs_to_collection ?? null,
     releaseYear: toReleaseYear(data.release_date),
-    overview: data.overview,
+    releaseDate: data.release_date || null,
+    // TMDB leaves the translated overview empty for titles nobody translated.
+    overview: localized?.overview || data.overview,
     runtimeMinutes: data.runtime,
     voteAverage: data.vote_average ?? null,
-    genres: data.genres.map((g) => g.name),
+    voteCount: data.vote_count ?? null,
+    localizedTitle:
+      localized && localized.title !== data.title ? localized.title : null,
+    genres: (localized?.genres ?? data.genres).map((g) => g.name),
     genreIds: data.genres.map((g) => g.id),
     crew: pickKeyCrew(data.credits?.crew),
     cast: (data.credits?.cast ?? []).slice(0, CAST_LIMIT).map((c) => ({
@@ -260,7 +272,7 @@ export async function getTrendingMovies(): Promise<readonly TrendingMovie[]> {
   return data.results.slice(0, TRENDING_LIMIT).map(toTrendingMovie);
 }
 
-const POPULAR_MOVIE_PAGES = 5; // 20 per page — enough to seed a sitemap without fanning out, mirrors getPopularPersonIds
+const POPULAR_MOVIE_PAGES = 10; // 20 per page — enough to seed a sitemap without fanning out, mirrors getPopularPersonIds
 
 export async function getPopularMovieIds(): Promise<readonly number[]> {
   const pages = await Promise.all(

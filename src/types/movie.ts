@@ -93,9 +93,18 @@ export interface MovieDetails {
   /** The saga/collection this movie belongs to, if any. */
   readonly collection: { readonly id: number; readonly name: string } | null;
   readonly releaseYear: number | null;
+  /** Full TMDB release date (YYYY-MM-DD) — structured data wants more than the year. */
+  readonly releaseDate: string | null;
   readonly overview: string | null;
   readonly runtimeMinutes: number | null;
   readonly voteAverage: number | null;
+  /** How many votes back `voteAverage` — Google ignores a rating without a count. */
+  readonly voteCount: number | null;
+  /**
+   * Title in the visitor's language when it differs from `title`. `title`
+   * stays the original so records saved to lists don't mix languages.
+   */
+  readonly localizedTitle: string | null;
   readonly genres: readonly string[];
   /** Same genres as `genres`, as TMDB ids — for filtering (see `lib/tmdb/genres.ts`) rather than display. */
   readonly genreIds: readonly number[];
@@ -125,10 +134,15 @@ export interface TVDetails {
   readonly stills: readonly string[];
   readonly clips: readonly ClipVideo[];
   readonly releaseYear: number | null;
+  /** First air date (YYYY-MM-DD). */
+  readonly releaseDate: string | null;
   readonly overview: string | null;
   readonly seasonCount: number | null;
   readonly episodeCount: number | null;
   readonly voteAverage: number | null;
+  readonly voteCount: number | null;
+  /** See MovieDetails.localizedTitle. */
+  readonly localizedTitle: string | null;
   readonly genres: readonly string[];
   readonly genreIds: readonly number[];
   readonly cast: readonly CastMember[];

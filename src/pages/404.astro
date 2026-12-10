@@ -1,0 +1,14 @@
+---
+export const prerender = false;
+
+import Layout from "@/layouts/Layout.astro";
+import NotFoundState from "@/components/titles/NotFoundState.astro";
+import { getDictionary } from "@/i18n";
+
+const locale = Astro.locals.locale;
+const t = getDictionary(locale).notFoundPage;
+---
+
+<Layout title={`${t.title} — Pelicoolas`} description={t.body} noindex>
+  <NotFoundState locale={locale} />
+</Layout>

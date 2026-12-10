@@ -9,8 +9,10 @@ import { getTrendingMovies } from "@/lib/tmdb/movies";
 import { getTrendingTV } from "@/lib/tmdb/tv";
 import { TmdbError } from "@/lib/tmdb/client";
 import { SESSION_HINT_COOKIE } from "@/lib/sessionHint";
+import { getDictionary } from "@/i18n";
 
 const locale = Astro.locals.locale;
+const meta = getDictionary(locale).homeMeta;
 const signedInHint = Astro.cookies.get(SESSION_HINT_COOKIE)?.value === "1";
 
 // Best-effort: if TMDB is down, the dashboard still renders fine without
@@ -34,11 +36,7 @@ if (tvResult.status === "fulfilled") {
 }
 ---
 
-<Layout
-  title="Pelicoolas — Filmography Tracker"
-  description="Follow your favorite actors and directors and track which of their movies you've already watched."
-  showDeployInfo
->
+<Layout title={meta.title} description={meta.description} showDeployInfo>
   <div class="space-y-8">
     <Dashboard
       client:load

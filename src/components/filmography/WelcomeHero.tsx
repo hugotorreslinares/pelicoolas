@@ -55,12 +55,15 @@ export function WelcomeHero({ locale, posters = [] }: WelcomeHeroProps) {
         height={128}
         className="relative mx-auto size-24 sm:size-32"
       />
-      <h1 className="relative flex items-center justify-center gap-2 font-logo text-3xl tracking-wide text-white sm:text-5xl">
-        Pelicoolas
+      <div className="relative flex items-center justify-center gap-2">
+        <h1 className="font-logo text-3xl tracking-wide text-white sm:text-5xl">
+          Pelicoolas
+          <span className="sr-only">: {t.heroes.welcomeHeading}</span>
+        </h1>
         <span className="rounded-full border border-white/30 bg-white/10 px-2 py-0.5 text-xs font-semibold tracking-wide text-white/90 uppercase sm:text-sm">
           {t.heroes.betaBadge}
         </span>
-      </h1>
+      </div>
       <p className="relative mx-auto max-w-md text-white/80">
         {t.heroes.welcomeBody}
       </p>

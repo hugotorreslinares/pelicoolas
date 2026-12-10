@@ -9,6 +9,7 @@ import type {
   PersonProfile,
   PersonSearchResult,
 } from "@/types/person";
+import { tmdbLanguageTag, type TmdbLanguage } from "./language";
 
 export function toGender(gender: number): PersonGender {
   if (gender === 1) return "female";
@@ -39,18 +40,32 @@ export async function searchPerson(
 
 export async function getPersonProfile(
   personId: number,
+  language: TmdbLanguage = "en",
 ): Promise<PersonProfile> {
   const data = await tmdbFetch(
     `/person/${personId}`,
     tmdbPersonDetailsResponseSchema,
+    language === "en" ? undefined : { language: tmdbLanguageTag(language) },
   );
+  // Most biographies have no Spanish text: fall back to the English one
+  // rather than showing an empty section.
+  const biography =
+    data.biography ||
+    (language === "en"
+      ? data.biography
+      : (
+          await tmdbFetch(
+            `/person/${personId}`,
+            tmdbPersonDetailsResponseSchema,
+          )
+        ).biography);
 
   return {
     id: data.id,
     name: data.name,
     profilePath: data.profile_path,
     knownForDepartment: data.known_for_department,
-    biography: data.biography,
+    biography,
     gender: toGender(data.gender),
     birthday: data.birthday,
     deathday: data.deathday,
@@ -69,7 +84,7 @@ export async function getPersonImages(
   return data.profiles.map((p) => p.file_path);
 }
 
-const POPULAR_PAGES = 5; // 20 per page — enough to seed a sitemap without fanning out
+const POPULAR_PAGES = 10; // 20 per page — enough to seed a sitemap without fanning out
 
 /** TMDB's currently most popular people, most popular first. */
 export async function getPopularPersonIds(): Promise<readonly number[]> {

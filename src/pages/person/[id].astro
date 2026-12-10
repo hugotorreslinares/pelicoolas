@@ -7,11 +7,13 @@ import { PersonHeader } from "@/components/people/PersonHeader";
 import { Filmography } from "@/components/filmography/Filmography";
 import { getPersonProfile } from "@/lib/tmdb/people";
 import { getFilmography } from "@/lib/tmdb/movies";
-import { TmdbError } from "@/lib/tmdb/client";
+import { TmdbError, statusForTmdbError } from "@/lib/tmdb/client";
+import NotFoundState from "@/components/titles/NotFoundState.astro";
 import { tmdbImageUrl } from "@/lib/tmdb/image";
 import { ClapperboardIcon } from "lucide-react";
 import engagement from "@/config/engagement.json";
 import { getDictionary } from "@/i18n";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 import type { CreditDepartment } from "@/types/filmography";
 
 const locale = Astro.locals.locale;
@@ -31,9 +33,10 @@ let movies: Awaited<ReturnType<typeof getFilmography>> = [];
 
 if (!Number.isInteger(personId)) {
   error = t.search.noPeopleFound;
+  Astro.response.status = 404;
 } else {
   try {
-    profile = await getPersonProfile(personId);
+    profile = await getPersonProfile(personId, locale);
     department =
       profile.knownForDepartment === "Directing" ? "Directing" : "Acting";
     movies = await getFilmography(personId, department);
@@ -42,8 +45,10 @@ if (!Number.isInteger(personId)) {
       e instanceof TmdbError
         ? t.search.couldntLoadPerson
         : t.search.noPeopleFound;
+    Astro.response.status = statusForTmdbError(e);
   }
 }
+const isNotFound = Astro.response.status === 404;
 // Public, anonymous-identical content: let Vercel's CDN serve it instead of
 // running the function per visit. Vary keeps the per-locale/per-session-hint
 // markup from leaking across visitors.
@@ -57,6 +62,40 @@ const description = profile
 const ogImage = profile?.profilePath
   ? tmdbImageUrl(profile.profilePath, 500)
   : undefined;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = profile
+  ? serializeJsonLd({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: profile.name,
+      url: pageUrl,
+      ...(ogImage && { image: ogImage }),
+      ...(profile.biography && {
+        description: truncate(profile.biography, 300),
+      }),
+      ...(profile.birthday && { birthDate: profile.birthday }),
+      ...(profile.deathday && { deathDate: profile.deathday }),
+      ...(profile.placeOfBirth && {
+        birthPlace: { "@type": "Place", name: profile.placeOfBirth },
+      }),
+      ...(profile.knownForDepartment && {
+        jobTitle:
+          profile.knownForDepartment === "Directing" ? "Director" : "Actor",
+      }),
+      ...(profile.alsoKnownAs.length > 0 && {
+        alternateName: profile.alsoKnownAs.slice(0, 5),
+      }),
+    })
+  : null;
+const breadcrumbLd = profile
+  ? serializeJsonLd(
+      breadcrumbJsonLd([
+        { name: "Pelicoolas", url: new URL("/", Astro.site).href },
+        { name: profile.name, url: pageUrl },
+      ]),
+    )
+  : null;
 
 // "On this day": any movie in this filmography whose release month/day
 // matches today, any year — a small, cheap way to surface a fun fact from
@@ -79,7 +118,20 @@ if (engagement.onThisDay) {
   image={ogImage}
   noindex={!profile}
 >
-  {error && <p class="text-destructive">{error}</p>}
+  {jsonLd && <script type="application/ld+json" set:html={jsonLd} is:inline />}
+  {
+    breadcrumbLd && (
+      <script type="application/ld+json" set:html={breadcrumbLd} is:inline />
+    )
+  }
+
+  {
+    isNotFound ? (
+      <NotFoundState locale={locale} title={t.notFoundPage.personTitle} />
+    ) : (
+      error && <p class="text-destructive">{error}</p>
+    )
+  }
 
   {
     onThisDayMovie && (

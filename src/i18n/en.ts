@@ -665,7 +665,13 @@ export const en = {
     notInFollowed: "Not part of a followed filmography",
     removedFromWatchlist: (title: string) => `Removed ${title} from watchlist`,
   },
+  homeMeta: {
+    title: "Pelicoolas — Track actor and director filmographies",
+    description:
+      "Follow your favorite actors and directors and track which of their movies you've already watched.",
+  },
   heroes: {
+    welcomeHeading: "Track the filmographies of the people you follow",
     seeDemo: "See how it works",
     welcomeBody:
       "Follow your favorite actors and directors, track what you've already watched, and never miss what they release next.",
@@ -963,6 +969,16 @@ export const en = {
       "Example data — follow any actor or director and your own movies get checked off like this.",
     progress: (watched: number, total: number) =>
       `${watched} of ${total} movies watched`,
+  },
+  notFoundPage: {
+    title: "Page not found",
+    body: "That page doesn't exist or was moved. Search for a movie, show or person, or pick up from what's trending.",
+    search: "Search",
+    trending: "See what's trending",
+    home: "Go home",
+    movieTitle: "We couldn't find that movie",
+    showTitle: "We couldn't find that show",
+    personTitle: "We couldn't find that person",
   },
   signInHero: {
     sections: {

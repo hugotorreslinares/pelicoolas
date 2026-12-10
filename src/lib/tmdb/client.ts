@@ -7,7 +7,23 @@ import { cachedTmdb } from "./cache";
 const TMDB_BASE_URL =
   import.meta.env.TMDB_API_BASE_URL || "https://api.themoviedb.org/3";
 
-export class TmdbError extends Error {}
+export class TmdbError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Status for a page whose TMDB lookup failed: 404 only when TMDB itself says
+ * the id does not exist, 502 for anything else (outage, bad payload), so a
+ * transient upstream error is never indexed as a missing page.
+ */
+export function statusForTmdbError(error: unknown): 404 | 502 {
+  return error instanceof TmdbError && error.status === 404 ? 404 : 502;
+}
 
 export async function tmdbFetch<T>(
   path: string,
@@ -36,7 +52,10 @@ export async function tmdbFetch<T>(
     });
 
     if (!response.ok) {
-      throw new TmdbError(`TMDB request failed: ${response.status} ${path}`);
+      throw new TmdbError(
+        `TMDB request failed: ${response.status} ${path}`,
+        response.status,
+      );
     }
     return (await response.json()) as unknown;
   });

@@ -641,7 +641,13 @@ export const es: Dictionary = {
     notInFollowed: "Fuera de una filmografía que sigues",
     removedFromWatchlist: (title) => `Quitaste ${title} del watchlist`,
   },
+  homeMeta: {
+    title: "Pelicoolas — Sigue las filmografías de actores y directores",
+    description:
+      "Sigue a tus actores y directores favoritos y marca cuáles de sus películas ya viste.",
+  },
   heroes: {
+    welcomeHeading: "Sigue las filmografías de las personas que te gustan",
     seeDemo: "Ver cómo funciona",
     welcomeBody:
       "Sigue a tus actores y directores favoritos, lleva el registro de lo que ya viste, y no te pierdas lo próximo que estrenen.",
@@ -942,6 +948,16 @@ export const es: Dictionary = {
     sampleBody:
       "Datos de ejemplo — sigue a cualquier actor o director y tus películas se marcan así.",
     progress: (watched, total) => `${watched} de ${total} películas vistas`,
+  },
+  notFoundPage: {
+    title: "Página no encontrada",
+    body: "Esa página no existe o cambió de lugar. Busca una película, serie o persona, o sigue con lo que está de moda.",
+    search: "Buscar",
+    trending: "Ver tendencias",
+    home: "Ir al inicio",
+    movieTitle: "No encontramos esa película",
+    showTitle: "No encontramos esa serie",
+    personTitle: "No encontramos a esa persona",
   },
   signInHero: {
     sections: {

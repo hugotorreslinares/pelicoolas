@@ -117,6 +117,7 @@ export const tmdbMovieDetailsResponseSchema = z.object({
   overview: z.string().nullable(),
   runtime: z.number().nullable(),
   vote_average: z.number().optional(),
+  vote_count: z.number().optional(),
   genres: z.array(z.object({ id: z.number(), name: z.string() })),
   // Present on every /movie/{id} response by default, no append_to_response
   // needed — null for movies with no IMDb entry.
@@ -207,6 +208,7 @@ export const tmdbTVDetailsResponseSchema = z.object({
   number_of_seasons: z.number().nullable().optional(),
   number_of_episodes: z.number().nullable().optional(),
   vote_average: z.number().optional(),
+  vote_count: z.number().optional(),
   created_by: z
     .array(z.object({ id: z.number(), name: z.string() }))
     .optional(),

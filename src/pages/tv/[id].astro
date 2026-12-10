@@ -10,6 +10,8 @@ import WatchProvidersSection from "@/components/titles/WatchProvidersSection.ast
 import RecommendedRow from "@/components/titles/RecommendedRow.astro";
 import { MediaGallery } from "@/components/titles/MediaGallery";
 import { getRecommendedTV, getTVDetails } from "@/lib/tmdb/tv";
+import { statusForTmdbError } from "@/lib/tmdb/client";
+import NotFoundState from "@/components/titles/NotFoundState.astro";
 import { resolveWatchRegion } from "@/lib/region";
 import {
   tmdbImageUrl,
@@ -17,6 +19,7 @@ import {
   tmdbDensitySrcSet,
 } from "@/lib/tmdb/image";
 import { getDictionary } from "@/i18n";
+import { breadcrumbJsonLd, serializeJsonLd, titleWithYear } from "@/lib/seo";
 import type { TVDetails } from "@/types/movie";
 
 const locale = Astro.locals.locale;
@@ -34,16 +37,19 @@ let error: string | null = null;
 
 if (!Number.isInteger(showId)) {
   error = t.movie.couldntLoadShow;
+  Astro.response.status = 404;
 } else {
   try {
     const region = resolveWatchRegion(
       Astro.request.headers.get("accept-language"),
     );
-    show = await getTVDetails(showId, region);
-  } catch {
+    show = await getTVDetails(showId, region, locale);
+  } catch (e) {
     error = t.movie.couldntLoadShow;
+    Astro.response.status = statusForTmdbError(e);
   }
 }
+const isNotFound = Astro.response.status === 404;
 
 // Public, anonymous-identical content: let Vercel's CDN serve it instead of
 // running the function per visit. Vary keeps the per-locale/per-session-hint
@@ -62,28 +68,49 @@ const ogImage = show?.posterPath
   : undefined;
 const shareImage = show ? `/api/og/title/tv/${show.id}.png` : undefined;
 
+const displayTitle = show ? (show.localizedTitle ?? show.title) : "";
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+
 const jsonLd = show
-  ? JSON.stringify({
+  ? serializeJsonLd({
       "@context": "https://schema.org",
       "@type": "TVSeries",
-      name: show.title,
+      name: displayTitle,
+      url: pageUrl,
+      ...(show.localizedTitle && { alternateName: show.title }),
       ...(ogImage && { image: ogImage }),
       ...(show.overview && { description: show.overview }),
+      ...(show.releaseDate && { datePublished: show.releaseDate }),
       ...(show.genres.length > 0 && { genre: show.genres }),
       ...(show.seasonCount && { numberOfSeasons: show.seasonCount }),
       ...(show.episodeCount && { numberOfEpisodes: show.episodeCount }),
-      ...(show.voteAverage && {
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: show.voteAverage,
-          bestRating: 10,
-          worstRating: 0,
-        },
-      }),
+      ...(show.voteAverage &&
+        show.voteCount && {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: show.voteAverage,
+            ratingCount: show.voteCount,
+            bestRating: 10,
+            worstRating: 0,
+          },
+        }),
       ...(show.cast.length > 0 && {
-        actor: show.cast.map((c) => ({ "@type": "Person", name: c.name })),
+        actor: show.cast.map((c) => ({
+          "@type": "Person",
+          name: c.name,
+          url: new URL(`/person/${c.personId}`, Astro.site).href,
+        })),
       }),
-    }).replace(/</g, "\\u003c")
+    })
+  : null;
+
+const breadcrumbLd = show
+  ? serializeJsonLd(
+      breadcrumbJsonLd([
+        { name: "Pelicoolas", url: new URL("/", Astro.site).href },
+        { name: displayTitle, url: pageUrl },
+      ]),
+    )
   : null;
 
 const tmdbShow = show
@@ -110,15 +137,26 @@ const subtitle = show
 ---
 
 <Layout
-  title={show ? `${show.title} — Pelicoolas` : "Pelicoolas"}
+  title={show ? titleWithYear(displayTitle, show.releaseYear) : "Pelicoolas"}
   description={description}
   image={shareImage ?? ogImage}
-  imageAlt={show ? `${show.title} — Pelicoolas` : undefined}
+  imageAlt={show ? `${displayTitle} — Pelicoolas` : undefined}
   noindex={!show}
 >
   {jsonLd && <script type="application/ld+json" set:html={jsonLd} is:inline />}
+  {
+    breadcrumbLd && (
+      <script type="application/ld+json" set:html={breadcrumbLd} is:inline />
+    )
+  }
 
-  {error && <p class="text-destructive">{error}</p>}
+  {
+    isNotFound ? (
+      <NotFoundState locale={locale} title={t.notFoundPage.showTitle} />
+    ) : (
+      error && <p class="text-destructive">{error}</p>
+    )
+  }
 
   {
     show && tmdbShow && (
@@ -141,7 +179,7 @@ const subtitle = show
         <div class="space-y-3">
           <div>
             <h1 class="font-display text-3xl font-bold tracking-tight">
-              {show.title}
+              {displayTitle}
             </h1>
             <p class="text-sm text-muted-foreground">{subtitle}</p>
           </div>
