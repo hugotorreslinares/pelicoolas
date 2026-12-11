@@ -1024,6 +1024,15 @@ export const es: Dictionary = {
     creating: "Creando…",
     couldntCreate: "No pudimos crear la lista. Intenta de nuevo.",
     emptyState: "Todavía no tienes listas — crea una arriba.",
+    suggestedHeading: "Listas sugeridas",
+    suggestedSubtitle:
+      "Listas listas para agregar a tu cuenta y editar a tu gusto.",
+    addSuggested: "Agregar a mis listas",
+    suggestedAlreadyAdded: "Ya está en tus listas",
+    suggestedAdded: (name: string, count: number) =>
+      `Agregamos "${name}" con ${count} películas`,
+    couldntAddSuggested: (name: string) =>
+      `No pudimos agregar "${name}". Intenta de nuevo.`,
     movieCount: (count) => `${count} ${count === 1 ? "película" : "películas"}`,
     deleteList: "Eliminar lista",
     deleteConfirm: (name) => `¿Eliminar "${name}"? Esto no se puede deshacer.`,

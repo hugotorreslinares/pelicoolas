@@ -1045,6 +1045,14 @@ export const en = {
     creating: "Creating…",
     couldntCreate: "Couldn't create the list. Please try again.",
     emptyState: "No lists yet — create one above.",
+    suggestedHeading: "Suggested lists",
+    suggestedSubtitle: "Ready-made lists you can add to your account and edit.",
+    addSuggested: "Add to my lists",
+    suggestedAlreadyAdded: "Already in your lists",
+    suggestedAdded: (name: string, count: number) =>
+      `Added "${name}" with ${count} movies`,
+    couldntAddSuggested: (name: string) =>
+      `Couldn't add "${name}". Please try again.`,
     movieCount: (count: number) =>
       `${count} ${count === 1 ? "movie" : "movies"}`,
     deleteList: "Delete list",

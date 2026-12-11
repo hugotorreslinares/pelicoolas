@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { createList, deleteList, subscribeToLists } from "@/lib/firebase/lists";
+import { SuggestedLists } from "@/components/lists/SuggestedLists";
 import { getDictionary, type Locale } from "@/i18n";
 import type { MovieList } from "@/types/lists";
 
@@ -75,7 +76,7 @@ export function ListsPage({ locale }: ListsPageProps) {
   const visible = (lists ?? []).filter((l) => !deletingIds.has(l.id));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold">{t.heading}</h1>
         <p className="text-sm text-muted-foreground">{t.subtitle}</p>
@@ -137,6 +138,10 @@ export function ListsPage({ locale }: ListsPageProps) {
             </li>
           ))}
         </ul>
+      )}
+
+      {lists !== null && (
+        <SuggestedLists locale={locale} userId={user.uid} lists={lists} />
       )}
     </div>
   );

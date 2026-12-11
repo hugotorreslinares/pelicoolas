@@ -1,0 +1,72 @@
+import type { Locale } from "@/i18n";
+
+export interface CuratedList {
+  readonly id: string;
+  readonly name: Readonly<Record<Locale, string>>;
+  readonly description: Readonly<Record<Locale, string>>;
+  /** TMDB movie ids, checked against TMDB (title + year) when the list was written. */
+  readonly movieIds: readonly number[];
+}
+
+export const CURATED_LISTS: readonly CuratedList[] = [
+  {
+    id: "espionage",
+    name: { en: "Espionage", es: "Espionaje" },
+    description: {
+      en: "Cold War ghosts, double agents and modern field operatives.",
+      es: "Fantasmas de la Guerra Fría, agentes dobles y operativos de hoy.",
+    },
+    movieIds: [
+      49517, // Tinker Tailor Soldier Spy (2011)
+      13580, // The Spy Who Came in from the Cold (1965)
+      582, // The Lives of Others (2006)
+      296098, // Bridge of Spies (2015)
+      36557, // Casino Royale (2006)
+      657, // From Russia with Love (1963)
+      353081, // Mission: Impossible - Fallout (2018)
+      2501, // The Bourne Identity (2002)
+      2503, // The Bourne Ultimatum (2007)
+      341013, // Atomic Blonde (2017)
+      401981, // Red Sparrow (2018)
+      157849, // A Most Wanted Man (2014)
+      612, // Munich (2005)
+      203801, // The Man from U.N.C.L.E. (2015)
+      207703, // Kingsman: The Secret Service (2015)
+      15247, // The Ipcress File (1965)
+      213, // North by Northwest (1959)
+      1092, // The Third Man (1949)
+      522241, // The Courier (2020)
+      8195, // Ronin (1998)
+    ],
+  },
+  {
+    id: "cia",
+    name: { en: "The CIA on screen", es: "La CIA en el cine" },
+    description: {
+      en: "Analysts, operations and fallout inside the agency.",
+      es: "Analistas, operaciones y consecuencias dentro de la agencia.",
+    },
+    movieIds: [
+      1535, // Spy Game (2001)
+      1247, // The Good Shepherd (2006)
+      231, // Syriana (2005)
+      68734, // Argo (2012)
+      97630, // Zero Dark Thirty (2012)
+      12113, // Body of Lies (2008)
+      6538, // Charlie Wilson's War (2007)
+      11963, // Three Days of the Condor (1975)
+      4944, // Burn After Reading (2008)
+      1647, // The Recruit (2003)
+      38363, // Fair Game (2010)
+      524348, // The Report (2019)
+      9331, // Clear and Present Danger (1994)
+      9869, // Patriot Games (1992)
+      337170, // American Made (2017)
+      302401, // Snowden (2016)
+      27576, // Salt (2010)
+      1669, // The Hunt for Red October (1990)
+      137094, // Jack Ryan: Shadow Recruit (2014)
+      2502, // The Bourne Supremacy (2004)
+    ],
+  },
+];
