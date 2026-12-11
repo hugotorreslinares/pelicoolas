@@ -143,4 +143,42 @@ export const CURATED_LISTS: readonly CuratedList[] = [
       210842, // WNUF Halloween Special (2013)
     ],
   },
+  {
+    id: "colombian",
+    name: { en: "Colombian cinema", es: "Cine colombiano" },
+    description: {
+      en: "Colombian films of any genre: drama, crime, comedy and the Amazon.",
+      es: "Películas colombianas de cualquier género: drama, crimen, comedia y selva.",
+    },
+    movieIds: [
+      336808, // Embrace of the Serpent (2015)
+      438146, // Birds of Passage (2018)
+      97038, // The Rose Seller (1998)
+      177579, // Rodrigo D. No Future (1990)
+      81623, // The Colors of the Mountain (2010)
+      10000, // The Strategy of the Snail (1993)
+      33817, // Satanás (2007)
+      39378, // The Wind Journeys (2009)
+      128209, // The Towrope (2012)
+      417466, // Monos (2019)
+      511819, // Memoria (2021)
+      436, // Maria Full of Grace (2004)
+      10810, // Rosario Tijeras (2005)
+      83705, // The Squad (2011)
+      660943, // Memories of My Father (2020)
+      466175, // Killing Jesus (2017)
+      33558, // Dog Eat Dog (2008)
+      336669, // Land and Shade (2015)
+      20171, // Paraiso Travel (2008)
+      258450, // Addictions and Subtractions (2004)
+      108309, // Portraits in a Sea of Lies (2010)
+      337115, // Alias Maria (2015)
+      287529, // Los Hongos (2014)
+      133878, // La playa DC (2012)
+      284341, // Gente de bien (2014)
+      274110, // Ciudad delirio (2014)
+      88278, // The Trip / El paseo (2010)
+      136735, // The Snitch Cartel (2011)
+    ],
+  },
 ];
