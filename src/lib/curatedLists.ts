@@ -102,4 +102,37 @@ export const CURATED_LISTS: readonly CuratedList[] = [
       42449, // Hearts and Minds (1974)
     ],
   },
+  {
+    id: "found-footage-hidden-gems",
+    name: {
+      en: "Hidden-gem found footage",
+      es: "Found footage poco conocido",
+    },
+    description: {
+      en: "Lesser-known found footage: haunted places, lost expeditions and creatures on camera.",
+      es: "Found footage poco conocido: lugares embrujados, expediciones perdidas y criaturas frente a la cámara.",
+    },
+    movieIds: [
+      27374, // Lake Mungo (2009)
+      297608, // The Taking of Deborah Logan (2014)
+      50698, // Grave Encounters (2011)
+      250574, // Creep (2014)
+      359246, // Hell House LLC (2015)
+      279972, // Digging Up the Marrow (2015)
+      174772, // Europa Report (2013)
+      46146, // Troll Hunter (2010)
+      210947, // Afflicted (2014)
+      508642, // Gonjiam: Haunted Asylum (2018)
+      207774, // The Borderlands (2014)
+      21506, // Noroi: The Curse (2005)
+      326446, // Savageland (2015)
+      46221, // The Tunnel (2011)
+      124470, // Exists (2014)
+      185460, // Willow Creek (2013)
+      169219, // The Dyatlov Pass Incident (2013)
+      50357, // Apollo 18 (2011)
+      443319, // Phoenix Forgotten (2017)
+      532973, // Hell House LLC II: The Abaddon Hotel (2018)
+    ],
+  },
 ];
