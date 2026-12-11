@@ -109,8 +109,8 @@ export const CURATED_LISTS: readonly CuratedList[] = [
       es: "Found footage poco conocido",
     },
     description: {
-      en: "Lesser-known found footage: haunted places, lost expeditions and creatures on camera.",
-      es: "Found footage poco conocido: lugares embrujados, expediciones perdidas y criaturas frente a la cámara.",
+      en: "Lesser-known found footage, hardcore end included: haunted places, lost expeditions and killers on tape.",
+      es: "Found footage poco conocido, con lo más crudo incluido: lugares embrujados, expediciones perdidas y asesinos grabados.",
     },
     movieIds: [
       27374, // Lake Mungo (2009)
@@ -133,6 +133,14 @@ export const CURATED_LISTS: readonly CuratedList[] = [
       50357, // Apollo 18 (2011)
       443319, // Phoenix Forgotten (2017)
       532973, // Hell House LLC II: The Abaddon Hotel (2018)
+      8689, // Cannibal Holocaust (1980)
+      63197, // Megan Is Missing (2011)
+      38410, // The Poughkeepsie Tapes (2007)
+      10086, // Man Bites Dog (1992)
+      153738, // Frankenstein's Army (2013)
+      71622, // Atrocious (2010)
+      886083, // Deadstream (2022)
+      210842, // WNUF Halloween Special (2013)
     ],
   },
 ];
