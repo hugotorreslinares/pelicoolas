@@ -69,4 +69,37 @@ export const CURATED_LISTS: readonly CuratedList[] = [
       2502, // The Bourne Supremacy (2004)
     ],
   },
+  {
+    id: "us-military-villain",
+    name: {
+      en: "When the US military isn't the good guy",
+      es: "Cuando el ejército de EE. UU. no es el bueno",
+    },
+    description: {
+      en: "War crimes, cover-ups, broken soldiers and brass out of control.",
+      es: "Crímenes de guerra, encubrimientos, soldados rotos y mandos sin control.",
+    },
+    movieIds: [
+      10142, // Casualties of War (1989)
+      792, // Platoon (1986)
+      28, // Apocalypse Now (1979)
+      600, // Full Metal Jacket (1987)
+      2604, // Born on the Fourth of July (1989)
+      935, // Dr. Strangelove (1964)
+      23518, // Seven Days in May (1964)
+      10364, // Catch-22 (1970)
+      2291, // Jacob's Ladder (1990)
+      12528, // Southern Comfort (1981)
+      881, // A Few Good Men (1992)
+      10479, // Rules of Engagement (2000)
+      6415, // Three Kings (1999)
+      11600, // Redacted (2007)
+      14111, // Battle for Haditha (2007)
+      6973, // In the Valley of Elah (2007)
+      8988, // Stop-Loss (2008)
+      22972, // Green Zone (2010)
+      253626, // Good Kill (2015)
+      42449, // Hearts and Minds (1974)
+    ],
+  },
 ];
