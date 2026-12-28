@@ -5,7 +5,7 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import vercel from "@astrojs/vercel";
 import sentry from "@sentry/astro";
-import { readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 // satori (used by the OG-image route) loads harfbuzzjs' hb.wasm via a
@@ -13,19 +13,24 @@ import { join } from "node:path";
 // that path, so without explicitly including it the file is silently
 // missing from the deployed function and the route 500s at request time.
 // harfbuzzjs isn't a direct dependency (only satori's), so it isn't
-// `require.resolve`-able from here — scanned out of pnpm's flat store
-// instead, robust to the exact version pnpm pins.
+// `require.resolve`-able from here — looked up where Bun installs it
+// instead, robust to the exact version satori pins.
 function findHarfbuzzWasm() {
-  const pnpmDir = join(process.cwd(), "node_modules", ".pnpm");
-  const entry = readdirSync(pnpmDir).find((name) =>
-    name.startsWith("harfbuzzjs@"),
+  // Bun instala harfbuzzjs (dependencia de satori) en node_modules/harfbuzzjs,
+  // o dentro de satori si hay otra versión en la raíz.
+  const candidates = [
+    "./node_modules/harfbuzzjs/hb.wasm",
+    "./node_modules/satori/node_modules/harfbuzzjs/hb.wasm",
+  ];
+  const found = candidates.find((path) =>
+    existsSync(join(process.cwd(), path)),
   );
-  if (!entry) {
+  if (!found) {
     throw new Error(
-      "harfbuzzjs not found in node_modules/.pnpm — did satori's dependency change?",
+      "harfbuzzjs/hb.wasm not found in node_modules — did satori's dependency change?",
     );
   }
-  return `./node_modules/.pnpm/${entry}/node_modules/harfbuzzjs/hb.wasm`;
+  return found;
 }
 
 // Sourcemap upload (org/project/authToken) only runs when SENTRY_AUTH_TOKEN

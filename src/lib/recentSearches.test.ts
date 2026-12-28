@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { addRecentSearch, getRecentSearches } from "./recentSearches";
 import type { PersonSearchResult } from "@/types/person";
 

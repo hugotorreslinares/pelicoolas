@@ -11,14 +11,15 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:rules": "firebase emulators:exec --only firestore --project filmo-rules-test \"vitest run --config vitest.rules.config.ts\"",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "test": "bun test",
+    "test:rules": "firebase emulators:exec --only firestore --project filmo-rules-test \"bun test --path-ignore-patterns=tests-e2e/** tests/\"",
     "test:e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint:fix": "bun lint --fix",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.5",
@@ -57,22 +58,13 @@
   "allowScripts": {
     "esbuild": true
   },
-  "lint-staged": {
-    "*.{ts,tsx,astro}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{js,mjs,json,css,md}": [
-      "prettier --write"
-    ]
-  },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^5.0.2",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.62.1",
-    "eslint": "^10.9.1",
+    "@types/bun": "^1.5.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.1.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -80,12 +72,16 @@
     "firebase-tools": "^15.29.0",
     "globals": "^17.12.0",
     "husky": "^9.1.7",
-    "jsdom": "^30.0.1",
-    "lint-staged": "^17.4.1",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.69.0",
-    "vitest": "^5.0.0"
-  }
+    "typescript-eslint": "^8.69.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "sharp",
+    "@firebase/util",
+    "protobufjs",
+    "@sentry/cli"
+  ]
 }

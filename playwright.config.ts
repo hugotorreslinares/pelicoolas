@@ -44,7 +44,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "pnpm dev",
+      command: "bun run dev",
       // Hits /search itself, not just the home page — pre-warms Vite's
       // transform of the exact module graph the test needs, so that cost
       // isn't paid inside the test's own timeout window.
