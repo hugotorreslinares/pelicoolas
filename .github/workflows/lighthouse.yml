@@ -11,19 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          version: "10"
+          bun-version: 1.5.0
 
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: "pnpm"
-
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
 
       # Runs against the live production URLs in .lighthouserc.json —
       # there's no local server to spin up (the Vercel adapter builds a
       # serverless bundle, not something `astro preview` can run). Informational
       # only (assertions are "warn"): a Chrome/network blip shouldn't go red.
-      - run: pnpm exec lhci autorun
+      - run: bunx lhci autorun

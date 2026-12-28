@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildDigestItems, renderDigestEmailHtml } from "./weeklyDigest";
 import type { AppNotification } from "@/types/notifications";
 

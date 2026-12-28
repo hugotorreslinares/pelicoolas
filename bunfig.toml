@@ -1,0 +1,4 @@
+[test]
+# tests/ necesita el emulador de Firestore (bun run test:rules) y tests-e2e/ es de Playwright
+pathIgnorePatterns = ["tests/**", "tests-e2e/**"]
+preload = ["./src/test/local-storage.ts"]

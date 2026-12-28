@@ -36,8 +36,8 @@ Sigue actores, actrices o directores y lleva registro de qué películas de su f
 ## Desarrollo local
 
 ```sh
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Copia `.env.example` a `.env` y completa:
@@ -48,18 +48,18 @@ Copia `.env.example` a `.env` y completa:
 
 ## Comandos
 
-| Comando             | Acción                                                                 |
-| :------------------ | :--------------------------------------------------------------------- |
-| `pnpm dev`          | Servidor local en `localhost:4321`                                     |
-| `pnpm build`        | Build de producción a `./dist/`                                        |
-| `pnpm astro check`  | Typecheck                                                              |
-| `pnpm lint`         | ESLint                                                                 |
-| `pnpm format:check` | Prettier                                                               |
-| `pnpm test`         | Vitest (lógica pura)                                                   |
-| `pnpm test:rules`   | Tests de `firestore.rules` contra el Firebase Emulator (necesita Java) |
-| `pnpm test:e2e`     | Playwright: flujo core buscar → seguir → marcar vista (necesita Java)  |
+| Comando                | Acción                                                                 |
+| :--------------------- | :--------------------------------------------------------------------- |
+| `bun run dev`          | Servidor local en `localhost:4321`                                     |
+| `bun run build`        | Build de producción a `./dist/`                                        |
+| `bun run check`        | Typecheck (astro check)                                                |
+| `bun lint`             | bun lint (con `eslint.config.mjs`)                                     |
+| `bun run format:check` | bun fmt (Prettier solo para `.astro`)                                  |
+| `bun test`             | bun test (lógica pura)                                                 |
+| `bun run test:rules`   | Tests de `firestore.rules` contra el Firebase Emulator (necesita Java) |
+| `bun run test:e2e`     | Playwright: flujo core buscar → seguir → marcar vista (necesita Java)  |
 
-CI (GitHub Actions) corre las primeras cinco cosas de arriba en el job `ci`, y `pnpm test:rules`/`pnpm test:e2e` cada uno en su propio job (`firestore-rules`, `e2e`), en cada push/PR a `main`. Pre-commit (Husky + lint-staged) hace `eslint --fix` + `prettier --write` sobre lo staged. Hay además dos workflows semanales/manuales: Lighthouse (performance) y axe-core (accesibilidad), ambos informativos contra producción.
+CI (GitHub Actions) corre las primeras cinco cosas de arriba en el job `ci`, y `bun run test:rules`/`bun run test:e2e` cada uno en su propio job (`firestore-rules`, `e2e`), en cada push/PR a `main`. Pre-commit (Husky) hace `bun lint --staged --fix` + `bun fmt --staged` sobre lo staged. Hay además dos workflows semanales/manuales: Lighthouse (performance) y axe-core (accesibilidad), ambos informativos contra producción.
 
 ## Estructura
 

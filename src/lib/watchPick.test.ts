@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { pickForUs } from "./watchPick";
 import type { CompatibilityInput } from "./compatibility";
 import type { WatchlistMovie, SeenMovie } from "@/types/filmography";

@@ -1,3 +1,2 @@
-[ -s "$HOME/.nvm/nvm.sh" ] && \. "$HOME/.nvm/nvm.sh"
-
-npx lint-staged
+bun lint --no-script --staged --fix
+bun fmt --no-script --staged

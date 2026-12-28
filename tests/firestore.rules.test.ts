@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, it } from "bun:test";
 import {
   assertFails,
   assertSucceeds,
@@ -9,9 +9,9 @@ import {
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
 // Runs against the Firestore emulator (see package.json's `test:rules`
-// script) — never against the real project. Not part of `pnpm test` /
+// script) — never against the real project. Not part of `bun test` /
 // CI's `astro check` pipeline: it needs a JVM + `firebase-tools`, which CI
-// doesn't have. Run manually with `pnpm test:rules`.
+// doesn't have. Run manually with `bun run test:rules`.
 
 let testEnv: RulesTestEnvironment;
 
