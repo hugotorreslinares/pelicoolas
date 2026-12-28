@@ -1,2 +1,2 @@
-bun lint --staged --fix
-bun fmt --staged
+bun lint --no-script --staged --fix
+bun fmt --no-script --staged

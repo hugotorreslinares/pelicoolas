@@ -11,14 +11,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "bun lint",
-    "format": "bun fmt",
-    "format:check": "bun fmt --check",
+    "lint": "bun lint --no-script",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
     "test": "bun test",
     "test:rules": "firebase emulators:exec --only firestore --project filmo-rules-test \"bun test --path-ignore-patterns=tests-e2e/** tests/\"",
     "test:e2e": "playwright test",
     "prepare": "husky",
-    "lint:fix": "bun lint --fix",
+    "lint:fix": "bun lint --no-script --fix",
     "check": "astro check"
   },
   "dependencies": {
